@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Global search</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/untitledui/components/bundle.css">
+<script src="ds/untitledui/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+html:root{--color-brand-25:#f6fafb;--color-brand-50:#eef5f7;--color-brand-100:#d9e9ed;--color-brand-200:#b7d3db;--color-brand-300:#8bb6c2;--color-brand-400:#5d93a2;--color-brand-500:#437886;--color-brand-600:#35626e;--color-brand-700:#2f525c;--color-brand-800:#2b454d;--color-brand-900:#263b42;--color-brand-950:#15252a}
+a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-secondary_hover)}
+.drp-wrap button{width:100%;height:40px;justify-content:flex-start !important}
+.dd-open button{outline:2px solid var(--color-focus-ring) !important;outline-offset:2px !important}
+.cb-chev input{padding-right:32px !important}
+.st-opt:hover{background:var(--color-bg-primary_hover) !important}
+.st-opt:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:-2px}
+.side-nav{transition:width 220ms cubic-bezier(.2,.8,.2,1),box-shadow 220ms ease}
+.nav-label{transition:opacity 160ms ease}
+@media (prefers-reduced-motion: reduce){.side-nav,.nav-label{transition:none !important}}
+.rail-btn:hover,.nav-row:hover{background:var(--color-bg-primary_hover) !important}
+.rail-btn:focus-visible,.nav-row:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.hdr-anim{transition:transform 200ms linear}
+.hdr-anim-top{transition:top 200ms linear,height 200ms linear}
+@media (prefers-reduced-motion: reduce){.hdr-anim,.hdr-anim-top{transition:none !important}}
+.pq-circ{width:32px;height:32px;flex:0 0 32px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:var(--color-bg-tertiary);color:var(--color-fg-quaternary)}
+.pq-circ.on{background:var(--color-bg-success-secondary);color:var(--color-fg-success-primary);box-shadow:0 0 0 4px var(--color-bg-success-primary)}
+@keyframes pq-drawer-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pq-scrim-in{from{opacity:0}to{opacity:1}}
+.pq-drawer{animation:pq-drawer-in 300ms cubic-bezier(.4,0,.2,1) both}
+.pq-scrim{animation:pq-scrim-in 300ms linear both}
+@media (prefers-reduced-motion: reduce){.pq-drawer,.pq-scrim{animation:none}}
+/* Searched words: a background only, no padding or margin, so a match inside a word never splits it. */
+.hl{background:var(--color-utility-yellow-200);color:inherit;border-radius:2px}
+.gs-id{display:block;max-width:100%;padding:0;border:0;background:none;font-family:inherit;text-align:left;color:var(--color-text-brand-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.gs-id:hover{color:var(--color-text-brand-secondary_hover)}
+.gs-cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Item summary tabs: joined Untitled UI ButtonGroup segments, however the canvas wraps each item. */
+.iv-tabs .rt-group{display:inline-flex !important;gap:0 !important}
+.iv-tabs .rt-group>*{margin:0 !important;display:flex}
+.iv-tabs .rt-item{margin:0 0 0 -1px !important;border-radius:0 !important;padding-left:16px !important;padding-right:16px !important}
+.iv-tabs .rt-first{margin-left:0 !important;border-top-left-radius:8px !important;border-bottom-left-radius:8px !important}
+.iv-tabs .rt-last{border-top-right-radius:8px !important;border-bottom-right-radius:8px !important}
+/* Switch: custom border so "off" is visible. */
+.iv-show:not([data-selected])>div:first-of-type{box-shadow:inset 0 0 0 1px var(--color-border-primary)}
+/* Note field: one line, grows with the text up to four lines. */
+.iv-field textarea{field-sizing:content;min-height:0;max-height:100px;resize:none}
+/* Drop zone fills the notes area while dragging, with its own "file over" ring. */
+.iv-dropzone [data-dropzone]{width:100%;justify-content:center;box-shadow:inset 0 0 0 2px var(--color-border-brand)}
+.iv-dropzone>*{flex:1 1 auto;display:flex}
+/* Note line under a row: the one new pattern on this screen. */
+.gs-note{grid-column:2 / 8;justify-self:start;display:flex;align-items:center;gap:8px;max-width:calc(100% - 58px);min-height:32px;margin:2px 0 0 50px;padding:4px 8px;box-sizing:border-box;border:0;border-radius:6px;background:none;font-family:inherit;text-align:left;color:var(--color-text-secondary);cursor:pointer}
+.gs-note:hover{background:var(--color-bg-primary_hover)}
+.gs-id:focus-visible,.gs-note:focus-visible,.gs-pill:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.gs-pill{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 12px;border-radius:999px;border:1px solid var(--color-border-secondary);background:var(--color-bg-primary);color:var(--color-text-secondary);font-family:inherit;cursor:pointer}
+.gs-pill.on{border-color:var(--color-bg-brand-solid);background:var(--color-bg-brand-solid);color:var(--color-white)}
+.gs-pill:not(.on):hover{background:var(--color-bg-primary_hover)}
+/* Prototype-only Simulate panel: dev-tools look, never product UI */
+.proto{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;background:#1E1E1E !important;color:#CCCCCC !important;border-radius:4px !important;box-shadow:0 0 0 1px #3C3C3C,0 8px 24px rgba(0,0,0,.4) !important;max-height:calc(100vh - 80px) !important;overflow-y:auto !important}
+.proto *{font-family:inherit !important;letter-spacing:0 !important;font-size:11px !important;line-height:16px !important;border-color:#3C3C3C !important;color:#CCCCCC !important;background-color:transparent !important;border-radius:2px !important}
+.proto .uu-btn{border:1px solid #555555 !important;min-height:24px !important;padding:3px 8px !important;text-align:left !important;cursor:pointer}
+.proto .uu-btn:hover{background-color:#2D2D2D !important}
+.proto .proto-t{color:#FFFFFF !important}
+.proto .proto-tab{color:#8A8A8A !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;padding:4px 0 !important;cursor:pointer}
+.proto .proto-tab.on{color:#FFFFFF !important;border-bottom-color:#FFFFFF !important}
+.proto [data-tip]{position:relative !important}
+.proto [data-tip]:hover::after,.proto [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:-1px;right:-1px;bottom:calc(100% + 4px);z-index:5;padding:4px 8px;background:#3A3A3A;color:#FFFFFF;border:1px solid #666666;border-radius:2px;white-space:normal;pointer-events:none}
+.proto-trigger[aria-expanded]{display:inline-flex !important;align-items:center !important;height:24px !important;padding:0 10px !important;border:0 !important;border-radius:6px !important;background:#1E1E1E !important;color:#4AF626 !important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;font-size:11px !important;line-height:16px !important;font-weight:500 !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.3) !important;cursor:pointer}
+</style>
+</helmet>
+<div class="text-sm" style="min-height: 100vh; box-sizing: border-box; background: var(--color-bg-primary); color: var(--color-text-primary); font-family: Inter, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column">
+
+  <div style="position: sticky; top: 0; z-index: 30; height: 52px" onMouseLeave="{{headerLeave}}">
+  <!-- Platform bar -->
+  <header onMouseEnter="{{headerEnter}}" style="position: relative; z-index: 1; background: var(--color-brand-800); color: #ffffff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 0 clamp(24px, 5vw, 80px); height: 52px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 28px">
+      <span class="text-xl font-semibold" style="letter-spacing: .04em">ALDERWICK</span>
+      <span class="text-sm font-semibold">Intelligent Business Platform</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 24px">
+      <button type="button" aria-label="Notifications" style="background: none; border: 0; padding: 8px; color: #ffffff; cursor: pointer; display: flex; border-radius: 8px">
+        <x-import component-from-global-scope="UntitledUI.Icons.Bell01" class="size-5"></x-import>
+      </button>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <x-import component-from-global-scope="UntitledUI.Avatar" size="sm" initials="JB" alt="John Bourne"></x-import>
+        <div style="display: flex; flex-direction: column">
+          <span class="text-sm font-semibold">John Bourne</span>
+          <span class="text-xs" style="color: var(--color-brand-100)">john.bourne@example.com</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Product bar -->
+  <nav aria-label="Product" class="hdr-anim" onFocus="{{navFocusIn}}" onBlur="{{navFocusOut}}" data-collapsed="{{navHidden}}" style="position: absolute; top: 52px; left: 0; right: 0; z-index: 0; transform: translateY({{navY}}); background: var(--color-brand-700); color: #ffffff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 0 clamp(24px, 5vw, 80px); height: 64px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button type="button" aria-label="App switcher" style="background: none; border: 0; padding: 6px; margin-left: -6px; color: #ffffff; cursor: pointer; display: flex; border-radius: 8px">
+        <x-import component-from-global-scope="UntitledUI.Icons.DotsGrid" class="size-5"></x-import>
+      </button>
+      <span class="text-lg font-semibold" style="margin-right: 12px">Delivery CTRL™</span>
+      <button class="text-sm font-semibold" type="button" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 8px; border-radius: 8px; border: 0; background: rgba(0,0,0,0.22); color: #ffffff; font-family: inherit; cursor: pointer">
+        <span class="text-xs font-semibold" style="width: 24px; height: 24px; border-radius: 999px; background: #ffffff; color: var(--color-brand-800); display: flex; align-items: center; justify-content: center">UP</span>
+        Print Center
+        <x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-4"></x-import>
+      </button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a class="text-md font-semibold" href="#" onClick="{{noNav}}" aria-current="page" style="display: flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 12px; color: #ffffff; text-decoration: none; border-bottom: 2px solid #ffffff">Work Queue</a>
+      <a class="text-md font-semibold" href="#" onClick="{{noNav}}" style="display: flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 12px; color: #ffffff; text-decoration: none; border-bottom: 2px solid transparent">Analytics</a>
+      <button class="text-md font-semibold" type="button" style="display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 0 0 12px; color: #ffffff; font-family: inherit; background: none; border: 0; cursor: pointer">More<x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-4"></x-import></button>
+    </div>
+  </nav>
+
+  </div>
+
+  <!-- Body: rail + content -->
+  <div style="position: relative; display: flex; flex-wrap: wrap; gap: 40px; padding: 64px 0 0 0; flex-grow: 1; min-height: 0">
+
+    <!-- Side menu: one panel that widens from the 56px rail to 300px; icons stay put, labels fade in -->
+    <div onMouseLeave="{{closeNav}}" class="hdr-anim-top" style="position: sticky; top: {{drawerTop}}; align-self: flex-start; height: calc(100vh - {{drawerTop}} - 24px); flex: 0 0 56px; display: flex; z-index: 25">
+      <nav aria-label="Sections" onMouseEnter="{{openNav}}" class="side-nav" style="position: absolute; top: 4px; bottom: 0; left: 0; width: {{navW}}; padding: 20px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; overflow: hidden; background: var(--color-bg-primary); border: 1px solid var(--color-border-secondary); border-left: 0; border-radius: 0 12px 12px 0; box-shadow: {{navShadow}}">
+        <button type="button" aria-label="Contacts Lookup" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Users01" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Contacts Lookup</span></button>
+        <button type="button" aria-label="Inbound" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ArrowDownRight" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Inbound</span></button>
+        <button type="button" aria-label="Outbound" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ArrowUpRight" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Outbound</span></button>
+        <button type="button" aria-label="Routes" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Truck01" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Routes</span></button>
+        <button class="text-md font-semibold" type="button" aria-current="page" aria-label="Search" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: var(--color-bg-brand-solid); font-family: inherit; color: #ffffff; text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto"><x-import component-from-global-scope="UntitledUI.Icons.Scan" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Search</span></button>
+        <button type="button" aria-label="Pickup Queue" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; color: var(--color-text-secondary)"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Ticket01" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Pickup Queue</span></button>
+        <button type="button" aria-label="Event Manager" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Lightbulb02" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Event Manager</span></button>
+        <button type="button" aria-label="Submit an Idea" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.MessageSquare01" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Submit an Idea</span></button>
+        <button type="button" aria-label="Knowledge Base" class="text-md font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-secondary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.BookOpen01" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Knowledge Base</span></button>
+        <div style="flex-grow: 1"></div>
+        <button type="button" aria-label="{{navToggleLabel}}" aria-expanded="{{navOpen}}" onClick="{{toggleNav}}" class="text-sm font-semibold nav-row" style="display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; white-space: nowrap; overflow: hidden; flex: 0 0 auto; border: 0; background: none; font-family: inherit; color: var(--color-text-tertiary); text-align: left; cursor: pointer"><span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary); transform: {{navChevron}}; transition: transform 200ms ease"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5"></x-import></span><span class="nav-label" style="opacity: {{navLabelOp}}">Collapse</span></button>
+      </nav>
+    </div>
+
+    <!-- Main content -->
+    <main style="flex: 999 1 560px; min-width: 0; min-height: 0; padding: 20px 40px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+      <h1 class="text-display-xs font-semibold" style="margin: 0; color: var(--color-text-primary)">Global search</h1>
+
+      <section style="flex: 1 1 auto; min-height: 360px; min-width: 1082px; border: 1px solid var(--color-border-secondary); border-radius: 12px; background: var(--color-bg-primary); box-shadow: var(--shadow-xs); display: flex; flex-direction: column">
+
+        <!-- Search: same field as Inbound, with clear, scan and filters inside it -->
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px 24px">
+          <div class="gs-field" style="position: relative">
+            <x-import component-from-global-scope="UntitledUI.Input" size="md" aria-label="Search tracking number, container ID, recipient, sender, notes or special handling" placeholder="Search tracking number, container ID, recipient, sender, notes or special handling" icon="{{ic.SearchLg}}" value="{{q}}" on-change="{{setQ}}"></x-import>
+            <div style="position: absolute; right: 6px; top: 22px; transform: translateY(-50%); display: flex; align-items: center; gap: 2px">
+              <sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}">
+                <x-import component-from-global-scope="UntitledUI.Tooltip" title="Clear search" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.XClose}}" on-press="{{clearQ}}" aria-label="Clear search"></x-import></x-import>
+              </sc-if>
+              <x-import component-from-global-scope="UntitledUI.Tooltip" title="Scan barcode" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.Scan}}" aria-label="Scan barcode"></x-import></x-import>
+              <sc-if value="{{searching}}" hint-placeholder-val="{{false}}">
+                <span class="{{filterTriggerClass}}" style="display: flex"><x-import component-from-global-scope="UntitledUI.Tooltip" title="Filters" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="{{filterBtnColor}}" size="xs" icon="{{ic.FilterLines}}" aria-expanded="{{panelOpen}}" on-press="{{togglePanel}}" aria-label="Filters"></x-import></x-import></span>
+              </sc-if>
+            </div>
+            <!-- Filter panel -->
+            <sc-if value="{{panelOpen}}" hint-placeholder-val="{{false}}">
+              <div aria-hidden="true" onClick="{{closePanel}}" style="position: fixed; inset: 0; z-index: 14"></div>
+              <div role="dialog" aria-label="Filters" style="position: absolute; top: {{panelTop}}; right: 6px; width: max-content; max-width: calc(100vw - 140px); z-index: 15; box-sizing: border-box; overflow: visible; padding: 24px; display: flex; flex-direction: column; gap: 20px; background: var(--color-bg-primary); border: 1px solid var(--color-border-secondary); border-radius: 12px; box-shadow: 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03)">
+
+                <!-- Fields: 320px each, two per row -->
+                <div class="pf-grid" style="display: grid; grid-template-columns: repeat(2, 320px); gap: 20px 16px; align-items: start">
+                <!-- Status (works; locked during a workflow) -->
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Status</span>
+                  <sc-if value="{{statusEnabled}}" hint-placeholder-val="{{true}}">
+                    <div class="st-wrap" style="position: relative; z-index: 20">
+                      <div class="st-field" onClick="{{toggleStatus}}" style="display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 3px 4px 3px 12px; border: 1px solid {{statusBorder}}; border-radius: 8px; background: var(--color-bg-primary); box-shadow: {{statusShadow}}; cursor: pointer">
+                        <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
+                          <sc-for list="{{draftStatusTags}}" as="t" hint-placeholder-count="0">
+                            <span class="text-xs font-medium" style="display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 8px; border: 1px solid var(--color-border-brand_alt, var(--color-border-secondary)); border-radius: 6px; background: var(--color-bg-brand-primary); color: var(--color-text-brand-secondary)">{{t.label}}<button type="button" aria-label="{{t.removeLabel}}" onClick="{{t.remove}}" style="display: flex; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--color-fg-brand-secondary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-3"></x-import></button></span>
+                          </sc-for>
+                          <sc-if value="{{noDraftStatus}}" hint-placeholder-val="{{true}}">
+                            <span class="text-md" style="color: var(--color-text-placeholder)">Select statuses</span>
+                          </sc-if>
+                        </div>
+                        <button type="button" aria-label="Choose statuses" aria-haspopup="listbox" aria-expanded="{{statusOpen}}" style="display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button>
+                      </div>
+                      <sc-if value="{{statusOpen}}" hint-placeholder-val="{{false}}">
+                        <div role="listbox" aria-multiselectable="true" aria-label="Statuses" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; max-height: 264px; overflow-y: auto; padding: 4px 0; background: var(--color-bg-primary); border-radius: 8px; box-shadow: 0 0 0 1px var(--color-border-secondary_alt, var(--color-border-secondary)), 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03)">
+                          <sc-for list="{{statusOptions}}" as="o" hint-placeholder-count="6">
+                            <button type="button" role="option" aria-selected="{{o.on}}" class="text-md font-medium st-opt" onClick="{{o.flip}}" style="display: flex; align-items: center; gap: 8px; width: calc(100% - 12px); margin: 1px 6px; padding: 8px 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; font-family: inherit; color: var(--color-text-primary); text-align: left; cursor: pointer">
+                              <x-import component-from-global-scope="UntitledUI.CheckboxBase" size="sm" is-selected="{{o.on}}"></x-import>
+                              <span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.label}}</span>
+                            </button>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <!-- Searchable fields: Untitled UI ComboBox (type to filter) -->
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Route" selected-key="{{dfxRoute}}" on-selection-change="{{setDfxRoute}}" aria-label="Route" size="md" placeholder="Search" shortcut="{{no}}" items="{{routeItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Received from" selected-key="{{dfxSender}}" on-selection-change="{{setDfxSender}}" aria-label="Received from" size="md" placeholder="Search" shortcut="{{no}}" items="{{senderItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Sent to" selected-key="{{dfxRecipient}}" on-selection-change="{{setDfxRecipient}}" aria-label="Sent to" size="md" placeholder="Search" shortcut="{{no}}" items="{{recipientItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Last known waypoint" selected-key="{{dfxWaypoint}}" on-selection-change="{{setDfxWaypoint}}" aria-label="Last known waypoint" size="md" placeholder="Search" shortcut="{{no}}" items="{{waypointItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <!-- Arrival date: Untitled UI Date range picker (presets, two months, Apply/Cancel) -->
+                <div class="drp-wrap" style="display: flex; flex-direction: column; gap: 6px">
+                  <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Arrival date</span>
+                  <x-import component-from-global-scope="UntitledUI.DateRangePicker" size="md" aria-label="Arrival date" value="{{dfxDate}}" on-change="{{setDfxDate}}"></x-import>
+                </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 4px">
+                  <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="sm" on-press="{{clearFilters}}">Clear filters</x-import>
+                  <x-import component-from-global-scope="UntitledUI.Button" color="primary" size="sm" on-press="{{applyFilters}}">Apply filters</x-import>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{hasChips}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+              <sc-for list="{{chips}}" as="c" hint-placeholder-count="0">
+                <x-import component-from-global-scope="UntitledUI.BadgeWithButton" type="color" color="gray" size="sm" button-label="{{c.removeLabel}}" on-button-click="{{c.remove}}">{{c.label}}</x-import>
+              </sc-for>
+              <span style="display: flex; margin-left: 8px"><x-import component-from-global-scope="UntitledUI.Button" color="link-gray" size="sm" on-press="{{clearFilters}}">Clear all</x-import></span>
+            </div>
+          </sc-if>
+          <!-- Result types: same pills as Inbound's quick filters -->
+          <sc-if value="{{searching}}" hint-placeholder-val="{{false}}">
+            <div role="group" aria-label="Result type" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{types}}" as="t" hint-placeholder-count="4">
+                <button type="button" class="{{t.cls}}" aria-pressed="{{t.on}}" onClick="{{t.pick}}">{{t.label}}<x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="sm">{{t.count}}</x-import></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <!-- Before typing -->
+        <sc-if value="{{idle}}" hint-placeholder-val="{{true}}">
+          <div style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 48px 24px; border-top: 1px solid var(--color-border-secondary)">
+            <div style="max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+              <span style="display: flex; margin-bottom: 12px"><x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.SearchLg}}" color="gray" theme="modern" size="lg"></x-import></span>
+              <h2 class="text-md font-semibold" style="margin: 0; color: var(--color-text-primary)">Search across Delivery CTRL</h2>
+              <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">Find inbound and outbound items and containers by tracking number, container ID, recipient, sender or notes, and inbound items by special handling. Type at least 2 characters.</p>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- Results -->
+        <sc-if value="{{hasRows}}" hint-placeholder-val="{{false}}">
+          <div role="table" aria-label="{{tableLabel}}" style="flex: 1 1 auto; min-width: 1080px">
+            <div role="row" class="hdr-anim-top text-xs font-medium" style="position: sticky; top: {{drawerTop}}; z-index: 2; display: grid; grid-template-columns: 56px minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.9fr) 160px 56px; align-items: center; min-height: 44px; padding: 6px 0; box-sizing: border-box; background: var(--color-bg-secondary); border-top: 1px solid var(--color-border-secondary); border-bottom: 1px solid var(--color-border-secondary); color: var(--color-text-tertiary)">
+              <div role="columnheader" style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Checkbox" size="sm" aria-label="Select all" is-selected="{{allSelected}}" is-indeterminate="{{someSelected}}" on-change="{{toggleAll}}"></x-import></div>
+              <div role="columnheader" style="padding: 0 12px">{{colItem}}</div>
+              <div role="columnheader" style="padding: 0 12px; display: flex; flex-direction: column"><span>Recipient</span><span>Sender</span></div>
+              <div role="columnheader" style="padding: 0 12px">Arrival date</div>
+              <div role="columnheader" style="padding: 0 12px; display: flex; flex-direction: column"><span>Service point</span><span>Route</span></div>
+              <div role="columnheader" style="padding: 0 12px">SLA</div>
+              <div role="columnheader" style="padding: 0 12px">Info</div>
+              <div role="columnheader" aria-label="Row actions"></div>
+            </div>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <div role="row" class="text-sm" style="display: grid; grid-template-columns: 56px minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.9fr) 160px 56px; align-items: center; min-height: 64px; padding: 10px 0; box-sizing: border-box; border-bottom: 1px solid var(--color-border-secondary); background: {{r.rowBg}}">
+                <div role="cell" style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Checkbox" size="sm" aria-label="{{r.selLabel}}" is-selected="{{r.selected}}" on-change="{{r.toggle}}"></x-import></div>
+                <div role="cell" style="padding: 0 12px; display: flex; align-items: center; gap: 10px; min-width: 0">
+                  <div aria-hidden="true" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 999px; border: 2px solid var(--color-border-secondary); border-top-color: var(--color-fg-brand-secondary); border-right-color: var(--color-fg-brand-secondary); box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary)">
+                    <sc-if value="{{r.isItem}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-4"></x-import></sc-if>
+                    <sc-if value="{{r.isCont}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Container" class="size-4"></x-import></sc-if>
+                  </div>
+                  <div style="min-width: 0">
+                    <button type="button" class="gs-id text-md font-semibold" onClick="{{r.open}}"><sc-for list="{{r.idP}}" as="p" hint-placeholder-count="1"><span class="{{p.c}}">{{p.t}}</span></sc-for></button>
+                    <div class="{{r.statusCls}}" title="{{r.status}}" style="color: var(--color-text-secondary)"><sc-for list="{{r.statusP}}" as="p" hint-placeholder-count="1"><span class="{{p.c}}">{{p.t}}</span></sc-for></div>
+                  </div>
+                </div>
+                <div role="cell" style="padding: 0 12px; min-width: 0"><div class="gs-cut" title="{{r.recipient}}" style="color: var(--color-text-primary)"><sc-for list="{{r.recP}}" as="p" hint-placeholder-count="1"><span class="{{p.c}}">{{p.t}}</span></sc-for></div><div class="gs-cut" title="{{r.sender}}" style="color: var(--color-text-tertiary)"><sc-for list="{{r.senP}}" as="p" hint-placeholder-count="1"><span class="{{p.c}}">{{p.t}}</span></sc-for></div></div>
+                <div role="cell" style="padding: 0 12px; display: flex; flex-direction: column"><span style="color: var(--color-text-primary)">{{r.date}}</span><span style="color: var(--color-text-tertiary)">{{r.time}}</span></div>
+                <div role="cell" style="padding: 0 12px; min-width: 0"><div class="gs-cut" title="{{r.point}}" style="color: var(--color-text-primary)">{{r.point}}</div><div class="gs-cut" title="{{r.route}}" style="color: var(--color-text-tertiary)">{{r.route}}</div></div>
+                <div role="cell" style="padding: 0 12px"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" size="md" color="{{r.slaColor}}">{{r.sla}}</x-import></div>
+                <div role="cell" style="padding: 0 8px; display: flex; align-items: center; gap: 2px">
+                  <x-import component-from-global-scope="UntitledUI.Tooltip" title="Notify recipient" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.Bell01}}" aria-label="Notify recipient"></x-import></x-import>
+                  <x-import component-from-global-scope="UntitledUI.Tooltip" title="Notes" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.MessageTextSquare01}}" on-press="{{r.openNotes}}" aria-label="Notes"></x-import></x-import>
+                  <x-import component-from-global-scope="UntitledUI.Tooltip" title="Edit" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.Edit05}}" aria-label="Edit"></x-import></x-import>
+                  <sc-if value="{{r.alert}}" hint-placeholder-val="{{false}}">
+                    <x-import component-from-global-scope="UntitledUI.Tooltip" title="Exception flagged" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{alertIcon}}" aria-label="Exception flagged"></x-import></x-import>
+                  </sc-if>
+                  <sc-if value="{{r.noAlert}}" hint-placeholder-val="{{true}}">
+                    <x-import component-from-global-scope="UntitledUI.Tooltip" title="Flag exception" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.AlertTriangle}}" aria-label="Flag exception"></x-import></x-import>
+                  </sc-if>
+                </div>
+                <div role="cell" style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Dropdown.DotsButton" on-press="{{notBuilt}}"></x-import></div>
+                <!-- Note line: only when a note matches the search. Opens Item summary on Notes at the newest matching note. -->
+                <sc-if value="{{r.hasHit}}" hint-placeholder-val="{{false}}">
+                  <button type="button" class="gs-note text-sm" onClick="{{r.openHit}}" aria-label="{{r.hitLabel}}">
+                    <span style="display: flex; flex: 0 0 auto; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.MessageTextSquare01" class="size-4" aria-hidden="true"></x-import></span>
+                    <span class="gs-cut" style="min-width: 0"><sc-for list="{{r.hitP}}" as="p" hint-placeholder-count="1"><span class="{{p.c}}">{{p.t}}</span></sc-for></span>
+                    <sc-if value="{{r.more}}" hint-placeholder-val="{{false}}"><span class="font-semibold" style="flex: 0 0 auto; color: var(--color-text-brand-secondary)">{{r.more}}</span></sc-if>
+                  </button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position: sticky; bottom: 0; z-index: 6; background: var(--color-bg-primary); border-radius: 0 0 12px 12px; display: flex; align-items: stretch; flex-wrap: wrap">
+            <div style="display: flex; align-items: center; padding: 12px 24px; border-top: 1px solid var(--color-border-secondary)">
+              <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="md" icon-trailing="{{ic.ChevronDown}}">10 per page</x-import>
+            </div>
+            <div style="flex: 1 1 360px; min-width: 0">
+              <x-import component-from-global-scope="UntitledUI.PaginationButtonGroup" align="right" page="{{page}}" total="{{total}}" on-page-change="{{setPage}}"></x-import>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- No results -->
+        <sc-if value="{{noRows}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 48px 24px; border-top: 1px solid var(--color-border-secondary)">
+            <div style="max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+              <span style="display: flex; margin-bottom: 12px"><x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.SearchLg}}" color="gray" theme="modern" size="lg"></x-import></span>
+              <h2 class="text-md font-semibold" style="margin: 0; color: var(--color-text-primary); overflow-wrap: anywhere">{{emptyTitle}}</h2>
+              <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">{{emptyBody}}</p>
+              <sc-if value="{{emptyAct}}" hint-placeholder-val="{{true}}"><span style="display: flex; margin-top: 16px"><x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="sm" on-press="{{emptyGo}}">{{emptyAct}}</x-import></span></sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </main>
+  </div>
+
+  <!-- Item summary drawer: same layout as the live product, built with Untitled UI -->
+  <sc-if value="{{iv.on}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" onClick="{{iv.close}}" class="pq-scrim" style="position: fixed; left: 0; right: 0; bottom: 0; top: {{drawerTop}}; z-index: 37; background: rgba(12, 17, 29, 0.45)"></div>
+    <aside ref="{{iv.dropRef}}" class="pq-drawer" role="dialog" aria-modal="true" aria-labelledby="iv-title" style="position: fixed; right: 0; bottom: 0; top: {{drawerTop}}; z-index: 39; width: 500px; max-width: 100%; background: var(--color-bg-primary); box-shadow: var(--shadow-xl); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; transition: top 200ms linear">
+      <div style="flex: 0 0 auto; padding: 20px 16px 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <h2 id="iv-title" class="text-xl font-semibold" style="margin: 0; color: var(--color-text-primary)">{{iv.title}}</h2>
+        <x-import component-from-global-scope="UntitledUI.Tooltip" title="Close" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset6}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="sm" icon="{{ic.XClose}}" on-press="{{iv.close}}" aria-label="Close"></x-import></x-import>
+      </div>
+
+      <!-- Carrier, status and tracking number: stays in place on every tab -->
+      <div style="flex: 0 0 auto; padding: 12px 16px 12px 24px; display: flex; align-items: center; gap: 12px; background: var(--color-bg-secondary)">
+        <span aria-hidden="true" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 999px; border: 1px solid var(--color-border-primary); box-sizing: border-box; background: var(--color-bg-primary); display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary)">
+          <sc-if value="{{iv.isItem}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.Truck01" class="size-4"></x-import></sc-if>
+          <sc-if value="{{iv.isCont}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Container" class="size-4"></x-import></sc-if>
+        </span>
+        <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+          <span style="display: flex; align-items: center; gap: 8px"><span class="text-sm" style="color: var(--color-text-primary)">{{iv.carrier}}</span><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="{{iv.statusColor}}" size="sm">{{iv.status}}</x-import></span>
+          <span class="text-md" style="color: var(--color-text-brand-secondary)">{{iv.id}}</span>
+        </div>
+        <x-import component-from-global-scope="UntitledUI.Dropdown.DotsButton" on-press="{{notBuilt}}"></x-import>
+      </div>
+
+      <div class="iv-tabs" style="flex: 0 0 auto; display: flex; justify-content: center; padding: 20px 24px"><x-import component-from-global-scope="UntitledUI.ButtonGroup" size="sm" aria-label="{{iv.title}}" selection-mode="single" disallow-empty-selection="{{yes}}" selected-keys="{{iv.keys}}" on-selection-change="{{iv.setTab}}" class="rt-group"><x-import component-from-global-scope="UntitledUI.ButtonGroupItem" id="history" class="rt-item rt-first">History</x-import><x-import component-from-global-scope="UntitledUI.ButtonGroupItem" id="details" class="rt-item rt-mid">Details</x-import><x-import component-from-global-scope="UntitledUI.ButtonGroupItem" id="notes" class="rt-item rt-last"><span style="position: relative">Notes<sc-if value="{{iv.hasNotes}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="position: absolute; top: 0; right: -8px; width: 6px; height: 6px; border-radius: 999px; background: var(--color-fg-error-primary)"></span></sc-if></span></x-import></x-import></div>
+
+      <!-- History: newest first -->
+      <sc-if value="{{iv.isHist}}" hint-placeholder-val="{{false}}">
+        <div role="list" aria-label="History" style="flex: 1 0 auto; padding: 4px 24px 24px; display: flex; flex-direction: column">
+          <sc-for list="{{iv.entries}}" as="st" hint-placeholder-count="3">
+            <div role="listitem" style="display: flex; gap: 12px">
+              <div style="display: flex; flex-direction: column; align-items: center">
+                <span class="pq-circ {{st.cls}}">
+                  <sc-if value="{{st.i_note}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.MessageTextSquare01" class="size-4" aria-hidden="true"></x-import></sc-if>
+                  <sc-if value="{{st.i_check}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-4" aria-hidden="true"></x-import></sc-if>
+                  <sc-if value="{{st.i_inbox}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Inbox01" class="size-4" aria-hidden="true"></x-import></sc-if>
+                  <sc-if value="{{st.i_alert}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.AlertTriangle" class="size-4" aria-hidden="true"></x-import></sc-if>
+                </span>
+                <sc-if value="{{st.notLast}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="width: 2px; flex: 1 1 auto; min-height: 16px; margin: 4px 0; border-radius: 2px; background: var(--color-border-secondary)"></span></sc-if>
+              </div>
+              <div style="flex: 1 1 auto; min-width: 0; padding: 4px 0 {{st.pb}}; display: flex; flex-direction: column">
+                <span class="text-sm font-semibold" style="color: var(--color-text-primary)">{{st.title}}</span>
+                <span class="text-sm" style="color: var(--color-text-tertiary)">{{st.meta}}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- Details -->
+      <sc-if value="{{iv.isDet}}" hint-placeholder-val="{{true}}">
+        <div style="flex: 1 0 auto; padding: 4px 0 24px; display: flex; flex-direction: column; gap: 24px">
+          <sc-for list="{{iv.groups}}" as="g" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h3 class="text-sm font-semibold" style="margin: 0; padding: 0 24px; color: var(--color-text-tertiary)">{{g.title}}</h3>
+              <div style="border-top: 1px solid var(--color-border-secondary)">
+                <sc-for list="{{g.rows}}" as="f" hint-placeholder-count="3">
+                  <div class="text-sm" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px; border-bottom: 1px solid var(--color-border-secondary)"><span style="flex: 0 0 144px; color: var(--color-text-tertiary)">{{f.k}}</span><span class="font-medium" style="flex: 1 1 auto; min-width: 0; color: var(--color-text-primary); overflow-wrap: anywhere">{{f.v}}</span></div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- Notes: newest first. Opened from a search match, it scrolls to the newest matching note and highlights the searched words. -->
+      <sc-if value="{{iv.isNotes}}" hint-placeholder-val="{{false}}">
+        <div style="position: relative; flex: 1 1 0; min-height: 180px; display: flex; flex-direction: column">
+        <div data-iv-scroll="1" style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+          <sc-if value="{{iv.noNotes}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="padding: 24px 0; text-align: center; color: var(--color-text-tertiary)">No notes yet</span></sc-if>
+          <sc-for list="{{iv.notes}}" as="n" hint-placeholder-count="2">
+            <div data-hit="{{n.hit}}" style="flex: 0 0 auto; padding: 12px 16px 16px; border-radius: 8px; background: var(--color-bg-secondary); display: flex; flex-direction: column; gap: 8px">
+              <div class="text-xs" style="display: flex; align-items: center; gap: 12px; min-height: 24px; color: var(--color-text-secondary)">
+                <span class="font-medium">{{n.by}}</span><span>{{n.stamp}}</span><span style="flex: 1 1 auto"></span>
+                <x-import component-from-global-scope="UntitledUI.Tooltip" title="{{n.seenTip}}" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset4}}"><x-import component-from-global-scope="UntitledUI.TooltipTrigger" aria-label="{{n.seenTip}}" class="rounded-md outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <span style="display: flex; color: var(--color-fg-tertiary)"><sc-if value="{{n.hidden}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Icons.EyeOff" class="size-4"></x-import></sc-if><sc-if value="{{n.shown}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.Eye" class="size-4"></x-import></sc-if></span>
+                </x-import></x-import>
+              </div>
+              <sc-if value="{{n.photo}}" hint-placeholder-val="{{false}}"><div role="img" aria-label="Photo attached to this note" style="width: 240px; height: 160px; border-radius: 12px; background: var(--color-bg-tertiary); color: var(--color-fg-quaternary); display: flex; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.Image01" class="size-6" aria-hidden="true"></x-import></div></sc-if>
+              <sc-if value="{{n.hasFiles}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{n.files}}" as="fl" hint-placeholder-count="1"><x-import component-from-global-scope="UntitledUI.BadgeWithIcon" type="modern" color="gray" size="sm" icon-leading="{{ic.Paperclip}}">{{fl.name}}</x-import></sc-for></div></sc-if>
+              <sc-if value="{{n.text}}" hint-placeholder-val="{{true}}"><div class="text-sm" style="align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 12px; background: var(--color-bg-primary); color: var(--color-text-primary); overflow-wrap: anywhere"><sc-for list="{{n.parts}}" as="p" hint-placeholder-count="1"><span class="{{p.c}}">{{p.t}}</span></sc-for></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+          <!-- Untitled UI drop zone: covers the notes only while a file is dragged over the drawer. Dropping anywhere in the drawer works. -->
+          <sc-if value="{{iv.dragging}}" hint-placeholder-val="{{false}}">
+            <div class="iv-dropzone" style="position: absolute; inset: 0; z-index: 2; display: flex; padding: 4px 24px 24px; background: var(--color-bg-primary)"><x-import component-from-global-scope="UntitledUI.FileUploadDropZone" hint="Drop files here to attach them to your note"></x-import></div>
+          </sc-if>
+        </div>
+        <!-- Add a note: form controls sit in the drawer's content; the footer holds only the action. The field is one line and grows as you type
+             (4 lines, then it scrolls). File names attach in this prototype; nothing is uploaded. -->
+        <div style="flex: 0 0 auto; padding: 16px 24px; border-top: 1px solid var(--color-border-secondary); display: flex; flex-direction: column; gap: 12px">
+          <div class="iv-field"><x-import component-from-global-scope="UntitledUI.TextArea" size="sm" aria-label="Add note" placeholder="Add note..." rows="1" value="{{iv.draft}}" on-change="{{iv.setDraft}}"></x-import></div>
+          <sc-if value="{{iv.hasFiles}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{iv.files}}" as="fl" hint-placeholder-count="1"><x-import component-from-global-scope="UntitledUI.BadgeWithButton" type="modern" color="gray" size="md" button-label="{{fl.removeLabel}}" on-button-click="{{fl.remove}}">{{fl.name}}</x-import></sc-for></div>
+          </sc-if>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+            <span style="display: flex"><x-import component-from-global-scope="UntitledUI.Button" color="link-gray" size="sm" icon-leading="{{ic.Paperclip}}" on-press="{{iv.pickFiles}}">Attach or drop files</x-import></span>
+            <input type="file" multiple="{{yes}}" data-iv-file="1" tabindex="-1" aria-hidden="true" onChange="{{iv.onFiles}}" style="display: none">
+            <span style="display: flex; align-items: center; gap: 6px">
+              <x-import component-from-global-scope="UntitledUI.Toggle" class="iv-show" size="sm" label="Show note to customers" is-selected="{{iv.show}}" on-change="{{iv.setShow}}"></x-import>
+              <x-import component-from-global-scope="UntitledUI.Tooltip" title="Enabling this setting will make new notes visible to customers." placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}"><x-import component-from-global-scope="UntitledUI.TooltipTrigger" aria-label="Enabling this setting will make new notes visible to customers." class="rounded-md outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2"><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-4"></x-import></span></x-import></x-import>
+            </span>
+          </div>
+        </div>
+        <!-- Footer: Untitled UI SlideoutMenu.Footer layout, actions only, aligned right. No top line: the line above the note field
+             already separates this pinned area from the scrolling notes. -->
+        <footer style="flex: 0 0 auto; padding: 0 24px 16px; display: flex; justify-content: flex-end; gap: 12px">
+          <x-import component-from-global-scope="UntitledUI.Button" color="primary" size="md" is-disabled="{{iv.noDraft}}" on-press="{{iv.save}}">Save note</x-import>
+        </footer>
+      </sc-if>
+    </aside>
+
+  </sc-if>
+  <!-- Toast: same as the Pickup queue. The ⋮ actions menus aren't part of this prototype. -->
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{false}}">
+    <div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 62; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 12px 16px; box-sizing: border-box; border-radius: 12px; background: var(--color-bg-primary-solid); color: var(--color-fg-white); box-shadow: var(--shadow-xl)">
+      <span style="display: flex; flex: 0 0 auto"><x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-5" aria-hidden="true"></x-import></span>
+      <span style="display: flex; flex-direction: column; min-width: 0">
+        <span class="text-sm font-semibold">Not part of this prototype</span>
+        <span class="text-sm" style="color: rgba(255,255,255,0.8)">The actions menu isn’t designed yet.</span>
+      </span>
+    </div>
+  </sc-if>
+</div>
+
+<!-- PROTOTYPE ONLY: Simulate panel -->
+<sc-if value="{{showSim}}" hint-placeholder-val="{{true}}">
+<button type="button" class="proto-trigger" onClick="{{toggleSim}}" aria-expanded="{{simOpen}}" style="position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 60">Simulate</button>
+<sc-if value="{{simOpen}}" hint-placeholder-val="{{false}}">
+  <aside class="proto" aria-label="Prototype simulation" style="position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 61; width: 264px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+    <div class="proto-t">Prototype only</div>
+    <div role="tablist" style="display: flex; gap: 14px"><button type="button" role="tab" aria-selected="{{simCtl}}" class="{{simCtlCls}}" onClick="{{simToCtl}}">Controls</button><button type="button" role="tab" aria-selected="{{simChk}}" class="{{simChkCls}}" onClick="{{simToChk}}">Checkpoints</button></div>
+    <sc-if value="{{simCtl}}" hint-placeholder-val="{{true}}"><button type="button" class="uu-btn" data-tip="Types a full tracking number into search, like the scanner does" onClick="{{simScan}}">Scan a package</button><button type="button" class="uu-btn" data-tip="Opens a note, drags a photo over the drawer, then drops it" onClick="{{simDrag}}">Drag a file onto a note</button></sc-if>
+    <sc-if value="{{simChk}}" hint-placeholder-val="{{false}}"><sc-for list="{{checks}}" as="c" hint-placeholder-count="7"><button type="button" class="uu-btn" data-tip="{{c.tip}}" onClick="{{c.go}}">{{c.label}}</button></sc-for></sc-if>
+    <button type="button" class="uu-btn" data-tip="Clears the search, filters and selection" onClick="{{simReset}}">Reset prototype</button>
+  </aside>
+</sc-if>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"demo":{"editor":null,"default":""},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  // Sample data: every company, person and number is invented.
+  items() {
+    if (this._items) return this._items;
+    const n = (day, time, text, more) => Object.assign({ day: day, time: time, text: text }, more || {});
+    // type, id, phase, status, recipient, sender, date, time, service point, route, SLA, SLA color, carrier, special handling, exception, notes (oldest first)
+    const I = 'in', IC = 'inc', O = 'out', OC = 'outc';
+    const raw = [
+      [I, '8306 4471 2290', 'Delivered', 'Delivered', 'William Harris', 'Alder Supply', '10-08-2026', '11:00 AM', 'Service point 2207', 'Tower Route', '10-11-2026', 'brand', 'Swiftline', '', false, []],
+      [I, '7741 2099 3518', 'Out for Delivery', 'Out for Delivery', 'Samuel Adeyemi', 'Northway Parts', '10-11-2026', '8:00 AM', 'Service point 8824', 'Bank Route', '10-11-2026', 'warning', 'Swiftline', 'Fragile', true, [
+        n('Oct 11', '8:12 AM', 'Outer box is dented on one side. Contents checked, no damage.'),
+        n('Oct 11', '8:15 AM', '', { photo: true }),
+        n('Oct 11', '9:40 AM', 'Samuel is off site today. Leave it at the front desk, Harris will collect it after 3 PM.')]],
+      [I, '5512 0883 4417', 'Processing', 'Delivery Delayed', 'Dana Whitfield', 'Alder Supply', '10-10-2026', '8:00 AM', 'Service point 1402', 'Bank Route', '10-13-2026', 'brand', 'Parcelway', '', false, [
+        n('Oct 10', '9:05 AM', 'Harris asked for a morning delivery if we can.', { shown: true }),
+        n('Oct 10', '11:40 AM', 'Left a voicemail for Harris about the delay.'),
+        n('Oct 10', '12:20 PM', 'Moved to the Bank Route cage.'),
+        n('Oct 10', '2:15 PM', 'Front desk is closed Friday, so call Harris before dropping this off.')]],
+      [I, '6129 9873 0012', 'Processing', 'Scheduled', 'Priya Natarajan', 'Brightmoor Office', '10-11-2026', '8:42 AM', 'Service point 8824', 'Bank Route', '10-12-2026', 'brand', 'Parcelway', '', false, []],
+      [I, '3392 7015 4458', 'Pending Decision', 'Pending Decision', 'Hannah Okafor', 'Kestrel Labs', '10-09-2026', '2:10 PM', 'No service point', 'Awaiting recipient', '10-12-2026', 'warning', 'Blue Heron Express', 'Refrigerate', false, [
+        n('Oct 9', '2:25 PM', 'Cold pack still frozen at receiving. Moved to the fridge by the loading dock.'),
+        n('Oct 9', '4:05 PM', 'Recipient has three service points on file. Emailed to ask which one to use, and whether a colleague can sign for it if she is in the lab. If we have not heard back by noon Monday, send the replacement reagent kit to the Research Park front desk instead and let Kestrel Labs know the first one is on hold.')]],
+      [I, '4471 2209 8836', 'Available for Pickup', 'Available for Pickup', 'Daniel Reyes', 'Tamsin Outdoor', '10-09-2026', '11:26 AM', 'Service point 3110', 'Lobby Lockers', '10-12-2026', 'brand', 'Swiftline', '', false, [
+        n('Oct 9', '11:45 AM', 'Too big for a locker. Held behind the lobby desk.')]],
+      [I, '5839 2210 4471', 'Processing', 'Delivery Failed', 'Elena Petrova', 'Brightmoor Office', '10-08-2026', '9:05 AM', 'Service point 8824', 'Bank Route', '10-09-2026', 'error', 'Metro Post', '', true, [
+        n('Oct 8', '3:30 PM', 'No one at the desk on the 5th floor. Trying again tomorrow.')]],
+      [I, '9017 5530 2219', 'Research Required', 'Unknown Recipient', 'Unknown recipient', 'Northway Parts', '10-07-2026', '3:48 PM', 'Mailroom hold', 'Unassigned', '10-08-2026', 'error', 'Parcelway', '', true, [
+        n('Oct 7', '4:02 PM', 'Label is torn. The packing slip says replacement pump, attention Facilities.')]],
+      [I, '7802 4419 6630', 'Out for Delivery', 'Out for Delivery', 'Kevin Lindqvist', 'Alder Supply', '10-11-2026', '7:30 AM', 'Service point 2207', 'Tower Route', '10-11-2026', 'warning', 'Swiftline', '', false, [
+        n('Oct 11', '7:40 AM', 'Deliver to the desk by the east elevators.')]],
+      [I, '6644 1027 3381', 'Processing', 'Rescheduled', 'Sophia Martinez', 'Pinecroft Medical', '10-08-2026', '4:15 PM', 'Service point 5402', 'Research Park Route', '10-12-2026', 'brand', 'Blue Heron Express', 'Fragile', false, [
+        n('Oct 8', '4:30 PM', 'Reception desk asked us to come back after the audit.')]],
+      [I, '8125 6604 1190', 'Processing', 'Scheduled', 'Grace Kim', 'Kestrel Labs', '10-10-2026', '8:55 AM', 'Service point 5402', 'Research Park Route', '10-12-2026', 'brand', 'Metro Post', '', false, [
+        n('Oct 10', '9:10 AM', 'Grace moved desks. New one is by the north stairs.')]],
+      [I, '5530 8812 9047', 'Available for Pickup', 'Available for Pickup', 'Omar Haddad', 'Tamsin Outdoor', '10-07-2026', '3:02 PM', 'Service point 3110', 'Lobby Lockers', '10-10-2026', 'warning', 'Swiftline', '', false, [
+        n('Oct 8', '10:15 AM', 'Omar will pick this up at the lobby desk on Monday.')]],
+      [I, '2288 7045 1163', 'Processing', 'Processing', 'Marcus Bell', 'Northway Parts', '10-11-2026', '9:15 AM', 'Receiving Dock A', 'Unassigned', '10-13-2026', 'brand', 'Parcelway', '', false, [
+        n('Oct 11', '9:30 AM', 'Standing desk, two boxes. Needs a cart.')]],
+      [I, '4096 3317 2246', 'Out for Delivery', 'Out for Delivery', 'Fatima Siddiqui', 'Pinecroft Medical', '10-11-2026', '7:30 AM', 'Service point 6015', 'West Annex Route', '10-11-2026', 'warning', 'Blue Heron Express', 'Refrigerate', false, [
+        n('Oct 11', '7:35 AM', 'Hand to the nurse at the annex desk. Do not leave it unattended.')]],
+      [I, '3071 8840 6671', 'Processing', 'In Transit', 'Aaron Whitfield', 'Brightmoor Office', '10-10-2026', '10:40 AM', 'Service point 8824', 'Bank Route', '10-13-2026', 'brand', 'Metro Post', '', false, [
+        n('Oct 10', '10:55 AM', 'Badge desk needs to clear the driver first.')]],
+      [I, '9956 0021 7783', 'Delivered', 'Delivered', 'Jordan Hayes', 'Alder Supply', '10-06-2026', '12:15 PM', 'Service point 2207', 'Tower Route', '10-09-2026', 'brand', 'Swiftline', '', false, [
+        n('Oct 7', '1:10 PM', 'Signed for at the desk by J. Hayes.')]],
+      [I, '1184 9926 0347', 'Processing', 'Delivery Delayed', 'Mei Lindgren', 'Pinecroft Medical', '10-09-2026', '9:20 AM', 'Service point 6015', 'West Annex Route', '10-14-2026', 'brand', 'Parcelway', '', false, [
+        n('Oct 9', '9:45 AM', 'West Annex desk is moving this week. Hold until Wednesday.')]],
+      [IC, 'CT-20418', 'In Transit', 'In Transit', 'Research Park mailroom', 'Alder Supply', '10-11-2026', '6:50 AM', 'Service point 5402', 'Research Park Route', '10-12-2026', 'brand', '', '', false, [
+        n('Oct 11', '7:05 AM', 'Seal checked at the dock. 12 items inside.')]],
+      [IC, 'CT-20433', 'Processing', 'Processing', 'Tower mailroom', 'Northway Parts', '10-10-2026', '3:20 PM', 'Receiving Dock A', 'Unassigned', '10-13-2026', 'brand', '', '', false, [
+        n('Oct 10', '3:45 PM', 'One item missing from the manifest. Waiting on Northway Parts.')]],
+      [O, '2207 9014 5586', 'Processing', 'Scheduled', 'Corinne Vale', 'Samuel Adeyemi', '10-11-2026', '10:20 AM', 'Service point 8824', 'Bank Route', '10-13-2026', 'brand', 'Blue Heron Express', '', false, [
+        n('Oct 11', '10:35 AM', 'Passport and visa paperwork inside. Needs a signature on delivery.')]],
+      [O, '2207 9014 6132', 'In Transit', 'In Transit', 'Alder Supply returns', 'Elena Petrova', '10-09-2026', '1:45 PM', 'Service point 8824', 'Bank Route', '10-14-2026', 'brand', 'Swiftline', '', false, [
+        n('Oct 9', '2:00 PM', 'Return for the replacement chair. Harris approved the label.')]],
+      [O, '2207 9014 7719', 'Delivered', 'Delivered', 'Theo Marchetti', 'Grace Kim', '10-07-2026', '9:30 AM', 'Service point 5402', 'Research Park Route', '10-09-2026', 'brand', 'Metro Post', '', false, []],
+      [OC, 'CT-31007', 'In Transit', 'In Transit', 'Seaport distribution hub', 'Print Center', '10-10-2026', '5:10 PM', 'Receiving Dock A', 'Tower Route', '10-12-2026', 'brand', '', '', false, [
+        n('Oct 10', '5:25 PM', 'Left on the evening truck. 18 items inside.')]]
+    ];
+    this._items = raw.map((a) => ({ type: a[0], id: a[1], phase: a[2], st: a[3], r: a[4], s: a[5], date: a[6], time: a[7], point: a[8], route: a[9], sla: a[10], slaColor: a[11], carrier: a[12], sh: a[13], alert: a[14], notes: a[15], cont: a[0] === IC || a[0] === OC }));
+    return this._items;
+  }
+  // PROTOTYPE PATCH: the installed Untitled UI ComboBox expects React 19, but the canvas runs React 18, so its list
+  // opens at the top-left. This only re-anchors the list under its field; the component is unchanged.
+  placeComboPopover() {
+    const pop = document.querySelector('[data-trigger="ComboBox"]');
+    if (!pop) return;
+    const input = document.activeElement && document.activeElement.getAttribute('role') === 'combobox' ? document.activeElement : this._lastCombo;
+    if (!input || !input.isConnected) return;
+    this._lastCombo = input;
+    let field = input.parentElement;
+    while (field && field.parentElement && !/\bshadow-xs\b/.test(field.className || '')) field = field.parentElement;
+    const r = (field || input.parentElement).getBoundingClientRect();
+    const room = window.innerHeight - r.bottom - 12;
+    pop.style.setProperty('top', (r.bottom + 4) + 'px');
+    pop.style.setProperty('left', r.left + 'px');
+    pop.style.setProperty('width', r.width + 'px');
+    pop.style.setProperty('max-height', Math.max(160, Math.min(320, room)) + 'px');
+  }
+  demoState(k) {
+    const d = { start: {}, name: { q: 'priya' }, note: { q: 'harris' }, notesOpen: { q: 'harris', iv: { id: '5512 0883 4417', view: 'notes' } }, long: { q: 'reagent' }, other: { q: 'visa' }, none: { q: 'zebra' } }[k] || {};
+    return Object.assign({ q: '', type: 'in', picked: false, page: 1, sel: {}, pf: [], pfx: {}, draftStatuses: [], dfx: {}, panelOpen: false, statusOpen: false, iv: null, extra: {}, draft: '', show: false, files: [], drag: false, toast: false }, d);
+  }
+  componentDidMount() {
+    if (this.props.demo) this.setState(this.demoState(this.props.demo));
+    this._onDocDown = (e) => { if (this.state.statusOpen && !(e.target.closest && e.target.closest('.st-wrap'))) this.setState({ statusOpen: false }); };
+    document.addEventListener('pointerdown', this._onDocDown, true);
+    this._comboObs = new MutationObserver(() => this.placeComboPopover());
+    this._comboObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    this._onComboScroll = () => this.placeComboPopover();
+    window.addEventListener('scroll', this._onComboScroll, true);
+    this._onWinScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const last = this._lastY || 0;
+      if (y <= 8) { this._lastY = y; if (this.state.navCollapsed) this.setState({ navCollapsed: false }); return; }
+      if (y - last > 4) { this._lastY = y; if (!this.state.navCollapsed) this.setState({ navCollapsed: true }); }
+      else if (last - y > 4) { this._lastY = y; if (this.state.navCollapsed) this.setState({ navCollapsed: false }); }
+    };
+    window.addEventListener('scroll', this._onWinScroll, { passive: true });
+  }
+  componentDidUpdate() {
+    // Notes opened: bring the newest matching note into view once.
+    const iv = this.state.iv, key = iv && iv.view === 'notes' ? iv.id : null;
+    if (key === this._shown) return;
+    this._shown = key;
+    if (!key) return;
+    clearTimeout(this._noteTimer);
+    this._noteTimer = setTimeout(() => {
+      const box = document.querySelector('[data-iv-scroll]'), hits = box ? box.querySelectorAll('[data-hit="yes"]') : [];
+      if (!hits.length) return;
+      const a = hits[0].getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (a.bottom > b.bottom) box.scrollTop += a.top - b.top - 4;
+    }, 60);
+  }
+  // Dragging a file anywhere over the open drawer shows the drop zone; dropping adds the file to the note.
+  // Native listeners, because the Untitled UI drop zone stops these events from bubbling in React.
+  bindDrop(el) {
+    if (!el || el._dropBound) return;
+    el._dropBound = true;
+    const onNotes = () => this.state.iv && this.state.iv.view === 'notes';
+    const isFile = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+    el.addEventListener('dragenter', (e) => { if (isFile(e) && onNotes()) { e.preventDefault(); if (!this.state.drag) this.setState({ drag: true }); } });
+    el.addEventListener('dragover', (e) => { if (isFile(e)) e.preventDefault(); });
+    el.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !el.contains(e.relatedTarget)) this.setState({ drag: false }); });
+    el.addEventListener('drop', (e) => { if (!isFile(e)) return; e.preventDefault(); this.setState({ drag: false }); if (onNotes()) this.addFiles(e.dataTransfer.files); });
+  }
+  addFiles(list) {
+    const add = Array.from(list || []).map((f) => ({ name: f.name, image: /^image\//.test(f.type || '') }));
+    if (add.length) this.setState({ files: (this.state.files || []).concat(add) });
+  }
+  componentWillUnmount() {
+    clearTimeout(this._dragTimer); clearTimeout(this._toastTimer);
+    clearTimeout(this._noteTimer); clearTimeout(this._scanTimer);
+    if (this._comboObs) this._comboObs.disconnect();
+    document.removeEventListener('pointerdown', this._onDocDown, true);
+    window.removeEventListener('scroll', this._onComboScroll, true);
+    window.removeEventListener('scroll', this._onWinScroll);
+  }
+  renderVals() {
+    const st = this.state, U = window.UntitledUI || {}, ic = U.Icons || {};
+    // Notes saved in this session are added to their item, so they're searchable right away.
+    const extra = st.extra || {};
+    const all = this.items().map((d) => (extra[d.id] ? Object.assign({}, d, { notes: d.notes.concat(extra[d.id]) }) : d));
+    const set = (o) => this.setState(o);
+    const q = st.q || '', words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const searching = q.trim().length >= 2;
+    // ---- Matching ----
+    // Every word must be in the same field or note, in any order. Numbers also match without their spaces.
+    const has = (t) => { const l = String(t || '').toLowerCase(); return searching && !!l && words.every((w) => l.includes(w)); };
+    const squash = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+    const idHas = (t) => searching && squash(t).includes(squash(q));
+    const esc = (t) => t.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+    const split = (text, re) => {
+      const out = []; let at = 0, m;
+      while ((m = re.exec(text))) { if (m.index > at) out.push({ t: text.slice(at, m.index), c: '' }); out.push({ t: m[0], c: 'hl' }); at = m.index + m[0].length; }
+      if (at < text.length) out.push({ t: text.slice(at), c: '' });
+      return out;
+    };
+    const wordRe = () => new RegExp(words.slice().sort((a, b) => b.length - a.length).map(esc).join('|'), 'gi');
+    const parts = (text, on) => (on ? split(text, wordRe()) : [{ t: text, c: '' }]);
+    const idParts = (text) => (idHas(text) ? split(text, new RegExp(squash(q).split('').map(esc).join('\\s*'), 'gi')) : [{ t: text, c: '' }]);
+    // Excerpt: starts a few words before the first match, so the match is always visible. CSS trims the end.
+    const excerpt = (text) => {
+      const at = text.search(wordRe());
+      if (at <= 48) return text;
+      const from = text.indexOf(' ', at - 40) + 1;
+      return '…' + text.slice(from > 0 && from <= at ? from : at);
+    };
+    const statusOf = (d) => (d.phase === d.st ? d.phase : d.phase + ' · ' + d.st);
+    // ---- Filters ----
+    const pf = st.pf || [], pfx = st.pfx || {}, dfx = st.dfx || {}, draft = st.draftStatuses || [];
+    const FX = [['route', 'Route', 'route'], ['sender', 'Received from', 's'], ['recipient', 'Sent to', 'r'], ['waypoint', 'Waypoint', 'point']];
+    const dnum = (v) => v.year * 10000 + v.month * 100 + v.day;
+    const inDate = (d, v) => { const p = d.date.split('-').map(Number), x = p[2] * 10000 + p[0] * 100 + p[1]; return x >= dnum(v.start) && x <= dnum(v.end); };
+    const dateOn = !!(pfx.date && pfx.date.start && pfx.date.end);
+    const passes = (d) => (!pf.length || pf.includes(statusOf(d))) && FX.every((f) => !pfx[f[0]] || d[f[2]] === pfx[f[0]]) && (!dateOn || inDate(d, pfx.date));
+    const when = (d) => { const p = d.date.split('-'); return p[2] + p[0] + p[1]; };
+    // Name, number and special handling matches first, then items that match only in a note; newest arrival first in each group.
+    const hits = !searching ? [] : all.filter(passes).map((d) => ({ d: d, direct: idHas(d.id) || has(d.r) || has(d.s) || (d.type === 'in' && has(d.sh)), notes: d.notes.filter((x) => has(x.text)) }))
+      .filter((h) => h.direct || h.notes.length)
+      .sort((a, b) => (b.direct ? 1 : 0) - (a.direct ? 1 : 0) || when(b.d).localeCompare(when(a.d)));
+    const TYPES = [['in', 'Inbound items'], ['inc', 'Inbound containers'], ['out', 'Outbound items'], ['outc', 'Outbound containers']];
+    const count = (t) => hits.filter((h) => h.d.type === t).length;
+    const cur = st.type || 'in';
+    const firstWith = (TYPES.find((t) => count(t[0])) || [])[0];
+    const type = st.picked || count(cur) || !firstWith ? cur : firstWith;
+    const typeName = TYPES.find((t) => t[0] === type)[1];
+    const list = hits.filter((h) => h.d.type === type);
+    const total = Math.max(1, Math.ceil(list.length / 10)), page = Math.min(st.page || 1, total);
+    const shown = list.slice((page - 1) * 10, page * 10);
+    const sel = st.sel || {}, selN = shown.filter((h) => sel[h.d.id]).length;
+    const open = (id, view) => set({ iv: { id: id, view: view }, panelOpen: false, draft: '', show: false, files: [], drag: false });
+    const rows = shown.map((h) => {
+      const d = h.d, newest = h.notes[h.notes.length - 1], more = h.notes.length - 1;
+      const base = statusOf(d), ex = newest ? excerpt(newest.text) : '';
+      return {
+        selected: !!sel[d.id], selLabel: 'Select ' + d.id, rowBg: sel[d.id] ? 'var(--color-bg-brand-primary)' : 'transparent',
+        toggle: (on) => set({ sel: Object.assign({}, this.state.sel, { [d.id]: on }) }),
+        isItem: !d.cont, isCont: d.cont, idP: idParts(d.id), status: base + (d.sh ? ' · ' + d.sh : ''),
+        // A special handling match wraps instead of being cut off, so it's always visible.
+        statusCls: 'text-xs font-medium' + (d.sh && d.type === 'in' && has(d.sh) ? '' : ' gs-cut'),
+        statusP: [{ t: base + (d.sh ? ' · ' : ''), c: '' }].concat(d.sh ? parts(d.sh, d.type === 'in' && has(d.sh)) : []),
+        recipient: d.r, sender: d.s, recP: parts(d.r, has(d.r)), senP: parts(d.s, has(d.s)),
+        date: d.date, time: d.time, point: d.point, route: d.route, sla: d.sla, slaColor: d.slaColor, alert: d.alert, noAlert: !d.alert,
+        hasHit: !!newest, hitP: newest ? parts(ex, true) : [], more: more > 0 ? '+' + more + (more === 1 ? ' more note' : ' more notes') : '',
+        hitLabel: newest ? 'Open notes for ' + d.id + '. Matching note: ' + newest.text + (more > 0 ? ' Plus ' + more + ' more.' : '') : '',
+        open: () => open(d.id, 'details'), openNotes: () => open(d.id, 'notes'), openHit: () => open(d.id, 'notes')
+      };
+    });
+    // ---- Item summary drawer ----
+    const iv = (() => {
+      const S = st.iv, d = S && all.find((x) => x.id === S.id);
+      if (!d) return { on: false, notes: [], entries: [], groups: [], keys: [] };
+      const v = S.view, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const pad = (x) => String(x).padStart(2, '0');
+      const h24 = (t) => { const m = t.match(/(\d+):(\d+) (AM|PM)/); return pad((Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0)) + ':' + m[2]; };
+      const p = d.date.split('-').map(Number), day = MON[p[0] - 1] + ' ' + p[1];
+      const stamp = (x) => x.stamp || x.day + ', 2026 ' + h24(x.time);
+      const BY = ['Jamie Cole', 'Renee Abbott', 'Luis Ferrer'], who = (x, i) => x.by || BY[(squash(d.id).length + i) % 3];
+      const row = (k, val) => ({ k: k, v: val }), grp = (title, rws) => ({ title: title, rows: rws });
+      const h = squash(d.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+      const inb = d.type === 'in' || d.type === 'inc';
+      // Problem statuses get a neutral alert icon, never the green check.
+      const bad = /Delayed|Failed|Unknown|Pending/.test(d.st), last = d.notes[d.notes.length - 1];
+      const ev = [{ ik: 'inbox', title: inb ? 'Received' : 'Created', meta: day + ', 2026 ' + h24(d.time) }]
+        .concat(d.notes.map((x, i) => ({ ik: 'note', title: x.text ? 'Note added' : 'Photo added', meta: stamp(x) + ' · ' + who(x, i) })), [{ ik: bad ? 'alert' : 'check', title: d.st, meta: last ? stamp(last) : day + ', 2026 ' + h24(d.time), cur: !bad }]).reverse();
+      const draftText = (st.draft || '').trim();
+      return {
+        on: true, isItem: !d.cont, isCont: d.cont, title: d.cont ? 'Container summary' : 'Item summary', close: () => set({ iv: null, drag: false }),
+        carrier: d.cont ? 'Container' : d.carrier, id: d.id, status: d.st,
+        statusColor: d.phase === 'Research Required' || d.st === 'Delivery Failed' ? 'error' : d.phase === 'Delivered' ? 'success' : 'brand',
+        isHist: v === 'history', isDet: v === 'details', isNotes: v === 'notes', keys: [v],
+        setTab: (k) => { const x = Array.from(k || [])[0]; if (x) set({ iv: { id: d.id, view: x } }); },
+        entries: ev.map((e, i) => { const o = { cls: e.cur ? 'on' : '', title: e.title, meta: e.meta, notLast: i < ev.length - 1, pb: i < ev.length - 1 ? '24px' : '0' }; o['i_' + e.ik] = true; return o; }),
+        groups: d.cont ? [
+          grp('Container details', [row('Container ID', d.id), row('Arrived', day + ' · ' + d.time)]), grp('Sender details', [row('Sender name', d.s)]),
+          grp('Recipient details', [row('Recipient', d.r)]), grp('Delivery details', [row('Service point', d.point), row('Route', d.route), row('SLA', d.sla)])
+        ] : [
+          grp('Item details', [row('Carrier', d.carrier), row('Special handling', d.sh || 'No exceptions'), row('Arrived', day + ' · ' + d.time)]),
+          grp('Sender details', [row('Sender name', d.s), row('Sender address', 'Not available')]),
+          grp('Recipient details', [row('Recipient', d.r), row('Recipient phone', d.r === 'Unknown recipient' ? 'Not available' : '+1 617 555 0' + String(100 + h % 99))]),
+          grp('Delivery details', [row('Service point', d.point), row('Route', d.route), row('SLA', d.sla)])
+        ],
+        hasNotes: d.notes.length > 0, noNotes: !d.notes.length,
+        notes: d.notes.map((x, i) => ({ by: who(x, i), stamp: stamp(x), text: x.text, photo: !!x.photo, files: x.files || [], hasFiles: !!(x.files && x.files.length), shown: !!x.shown, hidden: !x.shown, seenTip: x.shown ? 'Visible to customers' : 'Hidden from customers', hit: has(x.text) ? 'yes' : 'no', parts: parts(x.text, has(x.text)) })).reverse(),
+        show: !!st.show, setShow: (on) => set({ show: !!on }), draft: st.draft || '', setDraft: (t) => set({ draft: t && t.target ? t.target.value : String(t == null ? '' : t) }), noDraft: !draftText && !(st.files || []).length,
+        dragging: !!st.drag, dropRef: this._dropRef || (this._dropRef = (el) => this.bindDrop(el)),
+        hasFiles: (st.files || []).length > 0, files: (st.files || []).map((f, i) => ({ name: f.name, removeLabel: 'Remove ' + f.name, remove: () => set({ files: (this.state.files || []).filter((x, k) => k !== i) }) })),
+        pickFiles: () => { const i = document.querySelector('[data-iv-file]'); if (i) i.click(); },
+        onFiles: (e) => { this.addFiles(e.target.files); e.target.value = ''; },
+        save: () => {
+          const text = (this.state.draft || '').trim(), files = this.state.files || []; if (!text && !files.length) return;
+          const t = new Date(), cur = this.state.extra || {};
+          const note = { by: 'John Bourne', stamp: MON[t.getMonth()] + ' ' + t.getDate() + ', ' + t.getFullYear() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()), text: text, shown: !!this.state.show, files: files, photo: files.some((f) => f.image) };
+          set({ extra: Object.assign({}, cur, { [d.id]: (cur[d.id] || []).concat([note]) }), draft: '', show: false, files: [] });
+          setTimeout(() => { const box = document.querySelector('[data-iv-scroll]'); if (box) box.scrollTop = 0; }, 60);
+        }
+      };
+    })();
+    // ---- Filter chips ----
+    const uniq = (k) => Array.from(new Set(all.map((d) => d[k]))).sort().map((x) => ({ id: x, label: x }));
+    const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const fd = (v) => M[v.month - 1] + ' ' + v.day;
+    const dropFx = (k) => () => set({ pfx: Object.assign({}, this.state.pfx, { [k]: null }), page: 1 });
+    const chip = (label, remove) => ({ label: label, removeLabel: 'Remove ' + label, remove: remove });
+    const chips = pf.map((l) => chip(l, () => set({ pf: (this.state.pf || []).filter((x) => x !== l), page: 1 })))
+      .concat(FX.filter((f) => pfx[f[0]]).map((f) => chip(f[1] + ': ' + pfx[f[0]], dropFx(f[0]))), dateOn ? [chip(fd(pfx.date.start) + ' – ' + fd(pfx.date.end) + ', ' + pfx.date.end.year, dropFx('date'))] : []);
+    const clearFilters = () => set({ pf: [], pfx: {}, draftStatuses: [], dfx: {}, statusOpen: false, page: 1 });
+    const clearQ = () => { set({ q: '', page: 1, picked: false, type: 'in', sel: {}, panelOpen: false }); const i = document.querySelector('.gs-field input'); if (i) i.focus(); };
+    const setD = (k) => (v) => set({ dfx: Object.assign({}, this.state.dfx, { [k]: v || null }) });
+    // No matches: say which case it is and offer the one useful way out.
+    const none = searching && !list.length, filt = chips.length > 0;
+    const elsewhere = none && firstWith ? TYPES.find((t) => t[0] === firstWith) : null;
+    const CHECKS = [['start', 'Before typing', 'Empty search page'], ['name', 'Name match', 'Search “priya”'], ['note', 'Note match, several notes', 'Search “harris”'], ['notesOpen', 'Notes opened from a note line', '“harris”, then the note line on 5512 0883 4417'], ['long', 'Match inside a long note', 'Search “reagent”'], ['other', 'Match only in another type', 'Search “visa”'], ['none', 'No results', 'Search “zebra”']];
+    const navHidden = !!st.navCollapsed && !st.navPeek && !st.navFocus;
+    const simTab = st.simTab || 'ctl';
+    return {
+      q: q, hasQ: !!q, setQ: (v) => set({ q: String(v == null ? '' : v), page: 1, picked: false, sel: {} }), clearQ: clearQ,
+      searching: searching, idle: !searching, hasRows: rows.length > 0, noRows: none, rows: rows,
+      tableLabel: typeName, colItem: type === 'in' || type === 'out' ? 'Item' : 'Container',
+      types: TYPES.map((t) => ({ label: t[1], count: String(count(t[0])), on: t[0] === type, cls: 'gs-pill text-xs font-medium' + (t[0] === type ? ' on' : ''), pick: () => set({ type: t[0], picked: true, page: 1, sel: {} }) })),
+      emptyTitle: elsewhere ? 'No ' + typeName.toLowerCase() + ' match “' + q.trim() + '”' : 'No results for “' + q.trim() + '”',
+      emptyBody: elsewhere ? 'There are matches in ' + elsewhere[1].toLowerCase() + '.' : filt ? 'Your filters may be hiding matches.' : 'Search looks at tracking number, container ID, recipient, sender, special handling and notes.',
+      emptyAct: elsewhere ? 'Show ' + elsewhere[1].toLowerCase() : filt ? 'Clear filters' : 'Clear search',
+      emptyGo: elsewhere ? () => set({ type: elsewhere[0], picked: true, page: 1 }) : filt ? clearFilters : clearQ,
+      allSelected: shown.length > 0 && selN === shown.length, someSelected: selN > 0 && selN < shown.length,
+      toggleAll: () => { const nx = Object.assign({}, this.state.sel), on = selN === 0; shown.forEach((h) => { nx[h.d.id] = on; }); set({ sel: nx }); },
+      page: page, total: total, setPage: (p) => set({ page: Math.min(Math.max(p, 1), total) }),
+      iv: iv,
+      alertIcon: this._alertIcon || (this._alertIcon = (p) => window.React.createElement(window.UntitledUI.Icons.AlertTriangle, Object.assign({}, p, { style: { color: 'var(--color-fg-error-secondary)' } }))),
+      hasChips: searching && filt, chips: chips, clearFilters: clearFilters,
+      panelOpen: !!st.panelOpen && searching, panelTop: '44px', statusEnabled: true,
+      filterTriggerClass: st.panelOpen ? 'dd-trigger dd-open' : 'dd-trigger', filterBtnColor: st.panelOpen || filt ? 'secondary' : 'tertiary',
+      togglePanel: () => set({ panelOpen: !this.state.panelOpen, statusOpen: false, draftStatuses: (this.state.pf || []).slice(), dfx: Object.assign({}, this.state.pfx) }),
+      closePanel: () => set({ panelOpen: false, statusOpen: false }),
+      applyFilters: () => set({ pf: (this.state.draftStatuses || []).slice(), pfx: Object.assign({}, this.state.dfx), panelOpen: false, statusOpen: false, page: 1, picked: false }),
+      statusOpen: !!st.statusOpen, toggleStatus: () => set({ statusOpen: !this.state.statusOpen }),
+      statusBorder: st.statusOpen ? 'var(--color-border-brand)' : 'var(--color-border-primary)',
+      statusShadow: st.statusOpen ? '0 0 0 1px var(--color-border-brand), var(--shadow-xs)' : 'var(--shadow-xs)',
+      noDraftStatus: draft.length === 0,
+      draftStatusTags: draft.map((l) => ({ label: l, removeLabel: 'Remove ' + l, remove: (e) => { if (e && e.stopPropagation) e.stopPropagation(); set({ draftStatuses: (this.state.draftStatuses || []).filter((x) => x !== l) }); } })),
+      statusOptions: Array.from(new Set(all.map(statusOf))).sort().map((l) => ({ label: l, on: draft.includes(l), flip: () => { const c = this.state.draftStatuses || []; set({ draftStatuses: c.includes(l) ? c.filter((x) => x !== l) : c.concat([l]) }); } })),
+      routeItems: uniq('route'), senderItems: uniq('s'), recipientItems: uniq('r'), waypointItems: uniq('point'),
+      dfxRoute: dfx.route || null, dfxSender: dfx.sender || null, dfxRecipient: dfx.recipient || null, dfxWaypoint: dfx.waypoint || null, dfxDate: dfx.date || null,
+      setDfxRoute: setD('route'), setDfxSender: setD('sender'), setDfxRecipient: setD('recipient'), setDfxWaypoint: setD('waypoint'), setDfxDate: setD('date'),
+      openCombo: (e) => { const i = e.currentTarget.parentElement.querySelector('input'); if (i) { i.blur(); setTimeout(() => i.focus(), 0); } },
+      routeItemRender: this._rr || (this._rr = (it) => window.React.createElement(window.UntitledUI.Select.Item, { id: it.id, label: it.label }, it.label)),
+      yes: true, no: false, tipOffset4: 4, tipOffset6: 6, tooltipDelay: 200, ic: ic,
+      toastOn: !!st.toast,
+      notBuilt: () => { clearTimeout(this._toastTimer); set({ toast: true }); this._toastTimer = setTimeout(() => this.setState({ toast: false }), 3000); },
+      noNav: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      // ---- Header and side menu (same as Inbound) ----
+      navHidden: navHidden, navY: navHidden ? '-64px' : '0px', drawerTop: navHidden ? '52px' : '116px',
+      headerEnter: () => { if (!this.state.navPeek) set({ navPeek: true }); }, headerLeave: () => { if (this.state.navPeek) set({ navPeek: false }); },
+      navFocusIn: () => { if (!this.state.navFocus) set({ navFocus: true }); },
+      navFocusOut: (e) => { if (!(e && e.relatedTarget && e.currentTarget.contains(e.relatedTarget))) set({ navFocus: false }); },
+      navOpen: !!st.navOpen, navW: st.navOpen ? '300px' : '56px', navLabelOp: st.navOpen ? '1' : '0',
+      navShadow: st.navOpen ? 'var(--shadow-lg)' : 'var(--shadow-xs)', navChevron: st.navOpen ? 'rotate(180deg)' : 'none', navToggleLabel: st.navOpen ? 'Collapse menu' : 'Expand menu',
+      openNav: () => { if (!this.state.navOpen) set({ navOpen: true }); }, closeNav: () => { if (this.state.navOpen) set({ navOpen: false }); }, toggleNav: () => set({ navOpen: !this.state.navOpen }),
+      // ---- Prototype only ----
+      showSim: !this.props.demo, simOpen: !!st.simOpen, toggleSim: () => set({ simOpen: !this.state.simOpen }),
+      simCtl: simTab === 'ctl', simChk: simTab === 'chk', simCtlCls: 'proto-tab' + (simTab === 'ctl' ? ' on' : ''), simChkCls: 'proto-tab' + (simTab === 'chk' ? ' on' : ''),
+      simToCtl: () => set({ simTab: 'ctl' }), simToChk: () => set({ simTab: 'chk' }),
+      checks: CHECKS.map((c, i) => ({ label: (i + 1) + ' · ' + c[1], tip: c[2], go: () => set(Object.assign(this.demoState(c[0]), { simOpen: false })) })),
+      simReset: () => set(Object.assign(this.demoState('start'), { simOpen: false })),
+      simDrag: () => {
+        set(Object.assign(this.demoState('notesOpen'), { simOpen: false }));
+        clearTimeout(this._dragTimer);
+        this._dragTimer = setTimeout(() => { this.setState({ drag: true }); this._dragTimer = setTimeout(() => { this.setState({ drag: false }); this.addFiles([{ name: 'label-photo.jpg', type: 'image/jpeg' }]); }, 2200); }, 700);
+      },
+      simScan: () => {
+        const code = '7741 2099 3518'; let i = 0;
+        set(Object.assign(this.demoState('start'), { simOpen: false }));
+        const i0 = document.querySelector('.gs-field input'); if (i0) i0.focus();
+        clearTimeout(this._scanTimer);
+        const step = () => { i = Math.min(code.length, i + 3); set({ q: code.slice(0, i) }); if (i < code.length) this._scanTimer = setTimeout(step, 40); };
+        this._scanTimer = setTimeout(step, 80);
+      }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

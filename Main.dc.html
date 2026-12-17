@@ -75,10 +75,16 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
 .gs-note{grid-column:2 / 8;justify-self:start;display:flex;align-items:center;gap:8px;max-width:calc(100% - 58px);min-height:32px;margin:2px 0 0 50px;padding:4px 8px;box-sizing:border-box;border:0;border-radius:6px;background:none;font-family:inherit;text-align:left;color:var(--color-text-secondary);cursor:pointer}
 .gs-note:hover{background:var(--color-bg-primary_hover)}
 .gs-note:hover .gs-more{text-decoration:underline;text-underline-offset:2px}
-/* Status list: a gray band starts each type and stays at the top while its section scrolls (same as the Action Sheet's GroupBand). */
-.st-band{position:sticky;top:0;z-index:1;padding:8px 16px;background:var(--color-bg-secondary);border-top:1px solid var(--color-border-secondary);border-bottom:1px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+/* Status list: each type is a gray band (same as the Action Sheet's GroupBand) that opens and closes, and stays at the top while its section scrolls. */
+.st-band{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 16px;box-sizing:border-box;border:0;border-top:1px solid var(--color-border-secondary);background:var(--color-bg-secondary);font-family:inherit;text-align:left;color:var(--color-text-secondary);cursor:pointer}
 .st-sec:first-child .st-band{border-top:0}
-.st-sec .st-opt{scroll-margin:42px 0 4px}
+.st-band[aria-expanded=true]{border-bottom:1px solid var(--color-border-secondary)}
+.st-band:hover{background:var(--color-bg-secondary_hover)}
+.st-band:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:-2px}
+.st-chev{display:flex;flex:0 0 auto;color:var(--color-fg-tertiary);transition:transform 150ms ease}
+.st-band[aria-expanded=true] .st-chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion: reduce){.st-chev{transition:none}}
+.st-sec .st-opt{scroll-margin:50px 0 4px}
 .gs-id:focus-visible,.gs-note:focus-visible,.gs-pill:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
 .gs-pill{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 12px;border-radius:999px;border:1px solid var(--color-border-secondary);background:var(--color-bg-primary);color:var(--color-text-secondary);font-family:inherit;cursor:pointer}
 .gs-pill.on{border-color:var(--color-bg-brand-solid);background:var(--color-bg-brand-solid);color:var(--color-white)}
@@ -195,26 +201,28 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
                     <div class="st-wrap" style="position: relative; z-index: 20">
                       <div class="st-field" onClick="{{toggleStatus}}" style="display: flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 3px 4px 3px 12px; border: 1px solid {{statusBorder}}; border-radius: 8px; background: var(--color-bg-primary); box-shadow: {{statusShadow}}; cursor: pointer">
                         <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px">
-                          <sc-for list="{{draftStatusTags}}" as="t" hint-placeholder-count="0">
-                            <span class="text-xs font-medium" style="display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 4px 0 8px; border: 1px solid var(--color-border-brand_alt, var(--color-border-secondary)); border-radius: 6px; background: var(--color-bg-brand-primary); color: var(--color-text-brand-secondary)">{{t.label}}<button type="button" aria-label="{{t.removeLabel}}" onClick="{{t.remove}}" style="display: flex; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--color-fg-brand-secondary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-3"></x-import></button></span>
-                          </sc-for>
+                          <sc-if value="{{hasDraftStatus}}" hint-placeholder-val="{{false}}">
+                            <span class="text-md" style="color: var(--color-text-primary)">{{draftStatusCount}}</span>
+                          </sc-if>
                           <sc-if value="{{noDraftStatus}}" hint-placeholder-val="{{true}}">
                             <span class="text-md" style="color: var(--color-text-placeholder)">Select statuses</span>
                           </sc-if>
                         </div>
-                        <button type="button" aria-label="Choose statuses" aria-haspopup="listbox" aria-expanded="{{statusOpen}}" style="display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button>
+                        <button type="button" aria-label="Choose statuses" aria-expanded="{{statusOpen}}" style="display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button>
                       </div>
                       <sc-if value="{{statusOpen}}" hint-placeholder-val="{{false}}">
-                        <div role="listbox" aria-multiselectable="true" aria-label="Statuses" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; max-height: 340px; overflow-y: auto; padding: 0; background: var(--color-bg-primary); border-radius: 8px; box-shadow: 0 0 0 1px var(--color-border-secondary_alt, var(--color-border-secondary)), 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03)">
+                        <div role="group" aria-label="Statuses" class="st-list" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; max-height: 356px; overflow-y: auto; padding: 0; background: var(--color-bg-primary); border-radius: 8px; box-shadow: 0 0 0 1px var(--color-border-secondary_alt, var(--color-border-secondary)), 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03)">
                           <sc-for list="{{statusSections}}" as="s" hint-placeholder-count="4">
-                            <div role="group" aria-label="{{s.label}}" class="st-sec" style="padding-bottom: 4px">
-                              <div aria-hidden="true" class="st-band text-sm font-semibold" style="margin-bottom: 4px">{{s.label}}</div>
-                              <sc-for list="{{s.options}}" as="o" hint-placeholder-count="2">
-                            <button type="button" role="option" aria-selected="{{o.on}}" class="text-md font-medium st-opt" onClick="{{o.flip}}" style="display: flex; align-items: center; gap: 8px; width: calc(100% - 12px); margin: 1px 6px; padding: 8px 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; font-family: inherit; color: var(--color-text-primary); text-align: left; cursor: pointer">
+                            <div role="group" aria-label="{{s.label}}" class="st-sec">
+                              <button type="button" class="st-band text-sm font-semibold" aria-expanded="{{s.open}}" onClick="{{s.toggle}}"><span>{{s.label}}<span class="font-medium" style="color: var(--color-text-tertiary)">{{s.picked}}</span></span><span class="st-chev"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-4" aria-hidden="true"></x-import></span></button>
+                              <sc-if value="{{s.open}}" hint-placeholder-val="{{false}}"><div style="padding: 4px 0">
+                              <sc-for list="{{s.options}}" as="o" hint-placeholder-count="6">
+                            <button type="button" role="checkbox" aria-checked="{{o.on}}" class="text-md font-medium st-opt" onClick="{{o.flip}}" style="display: flex; align-items: center; gap: 8px; width: calc(100% - 12px); margin: 1px 6px; padding: 8px 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; font-family: inherit; color: var(--color-text-primary); text-align: left; cursor: pointer">
                               <x-import component-from-global-scope="UntitledUI.CheckboxBase" size="sm" is-selected="{{o.on}}"></x-import>
                               <span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.label}}</span>
                             </button>
                           </sc-for>
+                              </div></sc-if>
                             </div>
                           </sc-for>
                         </div>
@@ -578,16 +586,16 @@ class Component extends DCLogic {
         n('Oct 7', '1:10 PM', 'Signed for at the desk by J. Hayes.')]],
       [I, '1184 9926 0347', 'Processing', 'Delivery Delayed', 'Mei Lindgren', 'Pinecroft Medical', '10-09-2026', '9:20 AM', 'Service point 6015', 'West Annex Route', '10-14-2026', 'brand', 'Parcelway', '', false, [
         n('Oct 9', '9:45 AM', 'West Annex desk is moving this week. Hold until Wednesday.')]],
-      [IC, 'CT-20418', 'In Transit', 'In Transit', 'Research Park mailroom', 'Alder Supply', '10-11-2026', '6:50 AM', 'Service point 5402', 'Research Park Route', '10-12-2026', 'brand', '', '', false, [
+      [IC, 'CT-20418', 'Out for Delivery', 'Out for Delivery', 'Research Park mailroom', 'Alder Supply', '10-11-2026', '6:50 AM', 'Service point 5402', 'Research Park Route', '10-12-2026', 'brand', '', '', false, [
         n('Oct 11', '7:05 AM', 'Seal checked at the dock. 12 items inside.')]],
       [IC, 'CT-20433', 'Processing', 'Processing', 'Tower mailroom', 'Northway Parts', '10-10-2026', '3:20 PM', 'Receiving Dock A', 'Unassigned', '10-13-2026', 'brand', '', '', false, [
         n('Oct 10', '3:45 PM', 'One item missing from the manifest. Waiting on Northway Parts.')]],
-      [O, '2207 9014 5586', 'Processing', 'Scheduled', 'Corinne Vale', 'Samuel Adeyemi', '10-11-2026', '10:20 AM', 'Service point 8824', 'Bank Route', '10-13-2026', 'brand', 'Blue Heron Express', '', false, [
+      [O, '2207 9014 5586', 'Ready to Ship', 'Ready to Ship', 'Corinne Vale', 'Samuel Adeyemi', '10-11-2026', '10:20 AM', 'Service point 8824', 'Bank Route', '10-13-2026', 'brand', 'Blue Heron Express', '', false, [
         n('Oct 11', '10:35 AM', 'Passport and visa paperwork inside. Needs a signature on delivery.')]],
-      [O, '2207 9014 6132', 'In Transit', 'In Transit', 'Alder Supply returns', 'Elena Petrova', '10-09-2026', '1:45 PM', 'Service point 8824', 'Bank Route', '10-14-2026', 'brand', 'Swiftline', '', false, [
+      [O, '2207 9014 6132', 'Shipped', 'Shipped', 'Alder Supply returns', 'Elena Petrova', '10-09-2026', '1:45 PM', 'Service point 8824', 'Bank Route', '10-14-2026', 'brand', 'Swiftline', '', false, [
         n('Oct 9', '2:00 PM', 'Return for the replacement chair. Harris approved the label.')]],
       [O, '2207 9014 7719', 'Delivered', 'Delivered', 'Theo Marchetti', 'Grace Kim', '10-07-2026', '9:30 AM', 'Service point 5402', 'Research Park Route', '10-09-2026', 'brand', 'Metro Post', '', false, []],
-      [OC, 'CT-31007', 'In Transit', 'In Transit', 'Seaport distribution hub', 'Print Center', '10-10-2026', '5:10 PM', 'Receiving Dock A', 'Tower Route', '10-12-2026', 'brand', '', '', false, [
+      [OC, 'CT-31007', 'Shipped', 'Shipped', 'Seaport distribution hub', 'Print Center', '10-10-2026', '5:10 PM', 'Receiving Dock A', 'Tower Route', '10-12-2026', 'brand', '', '', false, [
         n('Oct 10', '5:25 PM', 'Left on the evening truck. 18 items inside.')]]
     ];
     this._items = raw.map((a) => ({ type: a[0], id: a[1], phase: a[2], st: a[3], r: a[4], s: a[5], date: a[6], time: a[7], point: a[8], route: a[9], sla: a[10], slaColor: a[11], carrier: a[12], sh: a[13], alert: a[14], notes: a[15], cont: a[0] === IC || a[0] === OC }));
@@ -716,18 +724,20 @@ class Component extends DCLogic {
     const statusOf = (d) => (d.phase === d.st ? d.phase : d.phase + ' · ' + d.st);
     // ---- Filters ----
     const TYPES = [['in', 'Inbound items'], ['inc', 'Inbound containers'], ['out', 'Outbound items'], ['outc', 'Outbound containers']];
-    // Status options are placeholders until the real list for each type is decided. Each one matches at least one sample item, so none looks broken.
-    const exCount = { in: 6, inc: 5, out: 6, outc: 5 };
-    const exLabel = (t, i) => TYPES.find((x) => x[0] === t)[1] + ' example ' + 'ABCDEF'[i];
-    const exList = (t) => Array.from({ length: exCount[t] }, (x, i) => exLabel(t, i));
-    const exOf = {};
-    TYPES.forEach((t) => { const its = all.filter((d) => d.type === t[0]); its.forEach((d, j) => { exOf[d.id] = exList(t[0]).filter((x, i) => i % its.length === j || j % exCount[t[0]] === i); }); });
+    // The real statuses of each type, in the live order. The same name can be in several types, so a picked status keeps its type: "Outbound items: Delivered".
+    const STATUSES = {
+      in: ['Available for Pickup', 'Cancelled', 'Contact Service Center', 'Damaged Item', 'Delivered', 'Delivery Delayed', 'Delivery Failed', 'Expected', 'Item Undeliverable', 'Lost from Shipment', 'Out for Delivery', 'Package Lost', 'Pending Decision', 'Picked Up', 'Processing', 'Removed from Shipment', 'Rescheduled', 'Return to Sender', 'Scheduled'],
+      inc: ['Processing', 'Available for Pickup', 'Out for Delivery', 'Completed'],
+      out: ['Waiting for Pickup', 'Ready to Ship', 'Shipped', 'Delivered', 'Canceled'],
+      outc: ['Ready to Ship', 'Shipped', 'Delivered']
+    };
+    const stKey = (t, name) => TYPES.find((x) => x[0] === t)[1] + ': ' + name;
     const pf = st.pf || [], pfx = st.pfx || {}, dfx = st.dfx || {}, draft = st.draftStatuses || [];
     const FX = [['route', 'Route', 'route'], ['sender', 'Received from', 's'], ['recipient', 'Sent to', 'r'], ['waypoint', 'Waypoint', 'point']];
     const dnum = (v) => v.year * 10000 + v.month * 100 + v.day;
     const inDate = (d, v) => { const p = d.date.split('-').map(Number), x = p[2] * 10000 + p[0] * 100 + p[1]; return x >= dnum(v.start) && x <= dnum(v.end); };
     const dateOn = !!(pfx.date && pfx.date.start && pfx.date.end);
-    const passes = (d) => (!pf.length || pf.some((l) => exOf[d.id].includes(l))) && FX.every((f) => !pfx[f[0]] || d[f[2]] === pfx[f[0]]) && (!dateOn || inDate(d, pfx.date));
+    const passes = (d) => (!pf.length || pf.includes(stKey(d.type, d.phase)) || pf.includes(stKey(d.type, d.st))) && FX.every((f) => !pfx[f[0]] || d[f[2]] === pfx[f[0]]) && (!dateOn || inDate(d, pfx.date));
     const when = (d) => { const p = d.date.split('-'); return p[2] + p[0] + p[1]; };
     // Name, number and special handling matches first, then items that match only in a note; newest arrival first in each group.
     // Filters also work on their own, before anything is typed.
@@ -861,12 +871,20 @@ class Component extends DCLogic {
       togglePanel: () => set({ panelOpen: !this.state.panelOpen, statusOpen: false, draftStatuses: (this.state.pf || []).slice(), dfx: Object.assign({}, this.state.pfx) }),
       closePanel: () => set({ panelOpen: false, statusOpen: false }),
       applyFilters: () => set({ pf: (this.state.draftStatuses || []).slice(), pfx: Object.assign({}, this.state.dfx), panelOpen: false, statusOpen: false, page: 1, picked: false }),
-      statusOpen: !!st.statusOpen, toggleStatus: () => set({ statusOpen: !this.state.statusOpen }),
+      statusOpen: !!st.statusOpen, // Sections start closed; ones with something picked are already open.
+      toggleStatus: () => set({ statusOpen: !this.state.statusOpen, secOpen: TYPES.reduce((o, t) => Object.assign(o, { [t[0]]: draft.some((x) => x.startsWith(t[1] + ': ')) }), {}) }),
       statusBorder: st.statusOpen ? 'var(--color-border-brand)' : 'var(--color-border-primary)',
       statusShadow: st.statusOpen ? '0 0 0 1px var(--color-border-brand), var(--shadow-xs)' : 'var(--shadow-xs)',
       noDraftStatus: draft.length === 0,
-      draftStatusTags: draft.map((l) => ({ label: l, removeLabel: 'Remove ' + l, remove: (e) => { if (e && e.stopPropagation) e.stopPropagation(); set({ draftStatuses: (this.state.draftStatuses || []).filter((x) => x !== l) }); } })),
-      statusSections: TYPES.map((t) => ({ label: t[1], options: exList(t[0]).map((o) => ({ label: o, on: draft.includes(o), flip: () => { const c = this.state.draftStatuses || []; set({ draftStatuses: c.includes(o) ? c.filter((x) => x !== o) : c.concat([o]) }); } })) })),
+      hasDraftStatus: draft.length > 0, draftStatusCount: draft.length + ' selected',
+      statusSections: TYPES.map((t) => ({ label: t[1], open: !!(st.secOpen || {})[t[0]],
+        picked: ((n) => (n ? ' · ' + n + ' selected' : ''))(draft.filter((x) => x.startsWith(t[1] + ': ')).length),
+        toggle: (e) => {
+          const sec = e.currentTarget.parentElement, box = sec.closest('.st-list'), opening = !(this.state.secOpen || {})[t[0]];
+          set({ secOpen: Object.assign({}, this.state.secOpen, { [t[0]]: opening }) });
+          // Opened below the visible part, or closed while pinned: bring its band to the top.
+          setTimeout(() => { if (box && (opening ? sec.offsetTop + sec.offsetHeight > box.scrollTop + box.clientHeight : sec.offsetTop < box.scrollTop)) box.scrollTop = sec.offsetTop; }, 30);
+        }, options: STATUSES[t[0]].map((n) => [n, stKey(t[0], n)]).map(([n, o]) => ({ label: n, on: draft.includes(o), flip: () => { const c = this.state.draftStatuses || []; set({ draftStatuses: c.includes(o) ? c.filter((x) => x !== o) : c.concat([o]) }); } })) })),
       routeItems: uniq('route'), senderItems: uniq('s'), recipientItems: uniq('r'), waypointItems: uniq('point'),
       dfxRoute: dfx.route || null, dfxSender: dfx.sender || null, dfxRecipient: dfx.recipient || null, dfxWaypoint: dfx.waypoint || null, dfxDate: dfx.date || null,
       setDfxRoute: setD('route'), setDfxSender: setD('sender'), setDfxRecipient: setD('recipient'), setDfxWaypoint: setD('waypoint'), setDfxDate: setD('date'),

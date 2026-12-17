@@ -280,7 +280,7 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
             <div style="max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
               <span style="display: flex; margin-bottom: 12px"><x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.SearchLg}}" color="gray" theme="modern" size="lg"></x-import></span>
               <h2 class="text-md font-semibold" style="margin: 0; color: var(--color-text-primary)">Search items and containers</h2>
-              <p class="text-sm" style="margin: 0; text-wrap: balance; color: var(--color-text-tertiary)">Enter at least 3 characters, or use filters. You can also search for words in notes.</p>
+              <p class="text-sm" style="margin: 0; text-wrap: balance; color: var(--color-text-tertiary)">{{startText}}</p>
             </div>
           </div>
         </sc-if>
@@ -758,8 +758,8 @@ class Component extends DCLogic {
     const passes = (d) => (!pf.length || pf.includes(stKey(d.type, d.phase)) || pf.includes(stKey(d.type, d.st))) && FX.every((f) => !pfx[f[0]] || (d[f[2]] === pfx[f[0]] && (!inOnly[f[0]] || isIn(d)))) && (!dateOn || inDate(d, pfx.date));
     const when = (d) => { const p = d.date.split('-'); return p[2] + p[0] + p[1]; };
     // Name, number and special handling matches first, then items that match only in a note; newest arrival first in each group.
-    // Filters also work on their own, before anything is typed.
-    const filt = pf.length > 0 || dateOn || FX.some((f) => pfx[f[0]]), active = searching || filt;
+    // Filters can be set at any time, but nothing is searched until there are 3 characters.
+    const filt = pf.length > 0 || dateOn || FX.some((f) => pfx[f[0]]), active = searching;
     const hits = !active ? [] : all.filter(passes).map((d) => ({ d: d, direct: !searching || idHas(d.id) || has(d.r) || has(d.s) || (d.type === 'in' && has(d.sh)), notes: d.notes.filter((x) => has(x.text)) }))
       .filter((h) => h.direct || h.notes.length)
       .sort((a, b) => (b.direct ? 1 : 0) - (a.direct ? 1 : 0) || when(b.d).localeCompare(when(a.d)));
@@ -871,11 +871,11 @@ class Component extends DCLogic {
     const simTab = st.simTab || 'ctl';
     return {
       q: q, hasQ: !!q, setQ: (v) => set({ q: String(v == null ? '' : v), page: 1, picked: false, sel: {} }), clearQ: clearQ,
-      active: active, idle: !active, hasRows: rows.length > 0, noRows: none, rows: rows,
+      active: active, idle: !active, startText: filt ? 'Your filters are set. Enter at least 3 characters to search.' : 'Enter at least 3 characters. You can also search for words in notes.', hasRows: rows.length > 0, noRows: none, rows: rows,
       tableLabel: typeName, colDate: type === 'in' || type === 'inc' ? 'Arrival date' : 'Requested date', colItem: type === 'in' || type === 'out' ? 'Item' : 'Container',
       types: TYPES.map((t) => ({ label: t[1], count: String(count(t[0])), on: t[0] === type, badge: t[0] !== type && count(t[0]) ? 'brand' : 'gray', cls: 'gs-pill text-xs font-medium' + (t[0] === type ? ' on' : '') + (count(t[0]) ? '' : ' none'), pick: () => set({ type: t[0], picked: true, page: 1, sel: {} }) })),
-      emptyTitle: elsewhere ? 'No ' + typeName.toLowerCase() + ' match ' + (searching ? '“' + q.trim() + '”' : 'your filters') : searching ? 'No results for “' + q.trim() + '”' : 'No results for these filters',
-      emptyBody: elsewhere ? 'There are matches in ' + elsewhere[1].toLowerCase() + '.' : filt ? (searching ? 'Your filters may be hiding matches.' : 'Try removing one of them.') : 'Search looks at tracking number, container ID, recipient, sender, special handling and notes.',
+      emptyTitle: elsewhere ? 'No ' + typeName.toLowerCase() + ' found' : 'No results for “' + q.trim() + '”',
+      emptyBody: elsewhere ? 'There are matches in ' + elsewhere[1].toLowerCase() + '.' : filt ? 'Try a different search or different filters.' : 'Search looks at tracking number, container ID, recipient, sender, special handling and notes.',
       emptyAct: elsewhere ? 'Show ' + elsewhere[1].toLowerCase() : filt ? 'Clear filters' : 'Clear search',
       emptyGo: elsewhere ? () => set({ type: elsewhere[0], picked: true, page: 1 }) : filt ? clearFilters : clearQ,
       allSelected: shown.length > 0 && selN === shown.length, someSelected: selN > 0 && selN < shown.length,

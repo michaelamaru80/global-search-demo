@@ -75,6 +75,10 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
 .gs-note{grid-column:2 / 8;justify-self:start;display:flex;align-items:center;gap:8px;max-width:calc(100% - 58px);min-height:32px;margin:2px 0 0 50px;padding:4px 8px;box-sizing:border-box;border:0;border-radius:6px;background:none;font-family:inherit;text-align:left;color:var(--color-text-secondary);cursor:pointer}
 .gs-note:hover{background:var(--color-bg-primary_hover)}
 .gs-note:hover .gs-more{text-decoration:underline;text-underline-offset:2px}
+/* Status list: a gray band starts each type and stays at the top while its section scrolls (same as the Action Sheet's GroupBand). */
+.st-band{position:sticky;top:0;z-index:1;padding:8px 16px;background:var(--color-bg-secondary);border-top:1px solid var(--color-border-secondary);border-bottom:1px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.st-sec:first-child .st-band{border-top:0}
+.st-sec .st-opt{scroll-margin:42px 0 4px}
 .gs-id:focus-visible,.gs-note:focus-visible,.gs-pill:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
 .gs-pill{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 12px;border-radius:999px;border:1px solid var(--color-border-secondary);background:var(--color-bg-primary);color:var(--color-text-secondary);font-family:inherit;cursor:pointer}
 .gs-pill.on{border-color:var(--color-bg-brand-solid);background:var(--color-bg-brand-solid);color:var(--color-white)}
@@ -201,12 +205,17 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
                         <button type="button" aria-label="Choose statuses" aria-haspopup="listbox" aria-expanded="{{statusOpen}}" style="display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button>
                       </div>
                       <sc-if value="{{statusOpen}}" hint-placeholder-val="{{false}}">
-                        <div role="listbox" aria-multiselectable="true" aria-label="Statuses" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; max-height: 264px; overflow-y: auto; padding: 4px 0; background: var(--color-bg-primary); border-radius: 8px; box-shadow: 0 0 0 1px var(--color-border-secondary_alt, var(--color-border-secondary)), 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03)">
-                          <sc-for list="{{statusOptions}}" as="o" hint-placeholder-count="6">
+                        <div role="listbox" aria-multiselectable="true" aria-label="Statuses" style="position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; max-height: 340px; overflow-y: auto; padding: 0; background: var(--color-bg-primary); border-radius: 8px; box-shadow: 0 0 0 1px var(--color-border-secondary_alt, var(--color-border-secondary)), 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03)">
+                          <sc-for list="{{statusSections}}" as="s" hint-placeholder-count="4">
+                            <div role="group" aria-label="{{s.label}}" class="st-sec" style="padding-bottom: 4px">
+                              <div aria-hidden="true" class="st-band text-sm font-semibold" style="margin-bottom: 4px">{{s.label}}</div>
+                              <sc-for list="{{s.options}}" as="o" hint-placeholder-count="2">
                             <button type="button" role="option" aria-selected="{{o.on}}" class="text-md font-medium st-opt" onClick="{{o.flip}}" style="display: flex; align-items: center; gap: 8px; width: calc(100% - 12px); margin: 1px 6px; padding: 8px 10px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; font-family: inherit; color: var(--color-text-primary); text-align: left; cursor: pointer">
                               <x-import component-from-global-scope="UntitledUI.CheckboxBase" size="sm" is-selected="{{o.on}}"></x-import>
                               <span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.label}}</span>
                             </button>
+                          </sc-for>
+                            </div>
                           </sc-for>
                         </div>
                       </sc-if>
@@ -255,8 +264,8 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
           <div style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 48px 24px; border-top: 1px solid var(--color-border-secondary)">
             <div style="max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
               <span style="display: flex; margin-bottom: 12px"><x-import component-from-global-scope="UntitledUI.FeaturedIcon" icon="{{ic.SearchLg}}" color="gray" theme="modern" size="lg"></x-import></span>
-              <h2 class="text-md font-semibold" style="margin: 0; color: var(--color-text-primary)">Search across Delivery CTRL</h2>
-              <p class="text-sm" style="margin: 0; text-wrap: balance; color: var(--color-text-tertiary)">Find inbound and outbound items and containers by tracking number, container ID, recipient, sender or notes, and inbound items by special handling. Type at least 2 characters, or use filters.</p>
+              <h2 class="text-md font-semibold" style="margin: 0; color: var(--color-text-primary)">Search items and containers</h2>
+              <p class="text-sm" style="margin: 0; text-wrap: balance; color: var(--color-text-tertiary)">Enter at least 3 characters, or use filters. You can also search for words in notes.</p>
             </div>
           </div>
         </sc-if>
@@ -667,7 +676,7 @@ class Component extends DCLogic {
     const all = this.items().map((d) => (extra[d.id] ? Object.assign({}, d, { notes: d.notes.concat(extra[d.id]) }) : d));
     const set = (o) => this.setState(o);
     const q = st.q || '', words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const searching = q.trim().length >= 2;
+    const searching = q.trim().length >= 3;
     const say = (toast, ms) => { clearTimeout(this._toastTimer); set({ toast: toast }); this._toastTimer = setTimeout(() => this.setState({ toast: null }), ms); };
     // ---- Matching ----
     // Every word must be in the same field or note, in any order. Numbers also match without their spaces.
@@ -684,21 +693,41 @@ class Component extends DCLogic {
     const wordRe = () => new RegExp(words.slice().sort((a, b) => b.length - a.length).map(esc).join('|'), 'gi');
     const parts = (text, on) => (on ? split(text, wordRe()) : [{ t: text, c: '' }]);
     const idParts = (text) => (idHas(text) ? split(text, new RegExp(squash(q).split('').map(esc).join('\\s*'), 'gi')) : [{ t: text, c: '' }]);
-    // Excerpt: starts a few words before the first match, so the match is always visible. CSS trims the end.
+    // Excerpt: a note of 100 characters or fewer shows in full. A longer one shows only the text around each highlight
+    // (about 25 characters before, 40 after, cut at whole words). Two pieces at most, or one per searched word if there are more.
     const excerpt = (text) => {
-      const at = text.search(wordRe());
-      if (at <= 48) return text;
-      const from = text.indexOf(' ', at - 40) + 1;
-      return '…' + text.slice(from > 0 && from <= at ? from : at);
+      if (text.length <= 100) return text;
+      const re = wordRe(), seen = {}, hitsIn = []; let m;
+      while ((m = re.exec(text))) hitsIn.push({ a: m.index, b: m.index + m[0].length, w: m[0].toLowerCase() });
+      if (!hitsIn.length) return text;
+      const pick = hitsIn.filter((h) => !seen[h.w] && (seen[h.w] = true));
+      hitsIn.forEach((h) => { if (pick.length < 2 && !pick.includes(h)) pick.push(h); });
+      const out = [];
+      pick.sort((x, y) => x.a - y.a).forEach((h) => {
+        let from = Math.max(0, h.a - 25), to = Math.min(text.length, h.b + 40);
+        if (from > 0) { const sp = text.indexOf(' ', from) + 1; from = sp > 0 && sp <= h.a ? sp : h.a; }
+        if (to < text.length) { const sp = text.lastIndexOf(' ', to); to = sp >= h.b ? sp : h.b; }
+        const last = out[out.length - 1];
+        if (last && from - last[1] <= 12) last[1] = Math.max(last[1], to); else out.push([from, to]);
+      });
+      const piece = (p) => (p[1] < text.length ? text.slice(p[0], p[1]).replace(/[\s,.;:]+$/, '') : text.slice(p[0]));
+      return (out[0][0] > 0 ? '…' : '') + out.map(piece).join(' … ') + (out[out.length - 1][1] < text.length ? '…' : '');
     };
     const statusOf = (d) => (d.phase === d.st ? d.phase : d.phase + ' · ' + d.st);
     // ---- Filters ----
+    const TYPES = [['in', 'Inbound items'], ['inc', 'Inbound containers'], ['out', 'Outbound items'], ['outc', 'Outbound containers']];
+    // Status options are placeholders until the real list for each type is decided. Each one matches at least one sample item, so none looks broken.
+    const exCount = { in: 6, inc: 5, out: 6, outc: 5 };
+    const exLabel = (t, i) => TYPES.find((x) => x[0] === t)[1] + ' example ' + 'ABCDEF'[i];
+    const exList = (t) => Array.from({ length: exCount[t] }, (x, i) => exLabel(t, i));
+    const exOf = {};
+    TYPES.forEach((t) => { const its = all.filter((d) => d.type === t[0]); its.forEach((d, j) => { exOf[d.id] = exList(t[0]).filter((x, i) => i % its.length === j || j % exCount[t[0]] === i); }); });
     const pf = st.pf || [], pfx = st.pfx || {}, dfx = st.dfx || {}, draft = st.draftStatuses || [];
     const FX = [['route', 'Route', 'route'], ['sender', 'Received from', 's'], ['recipient', 'Sent to', 'r'], ['waypoint', 'Waypoint', 'point']];
     const dnum = (v) => v.year * 10000 + v.month * 100 + v.day;
     const inDate = (d, v) => { const p = d.date.split('-').map(Number), x = p[2] * 10000 + p[0] * 100 + p[1]; return x >= dnum(v.start) && x <= dnum(v.end); };
     const dateOn = !!(pfx.date && pfx.date.start && pfx.date.end);
-    const passes = (d) => (!pf.length || pf.includes(statusOf(d))) && FX.every((f) => !pfx[f[0]] || d[f[2]] === pfx[f[0]]) && (!dateOn || inDate(d, pfx.date));
+    const passes = (d) => (!pf.length || pf.some((l) => exOf[d.id].includes(l))) && FX.every((f) => !pfx[f[0]] || d[f[2]] === pfx[f[0]]) && (!dateOn || inDate(d, pfx.date));
     const when = (d) => { const p = d.date.split('-'); return p[2] + p[0] + p[1]; };
     // Name, number and special handling matches first, then items that match only in a note; newest arrival first in each group.
     // Filters also work on their own, before anything is typed.
@@ -706,7 +735,6 @@ class Component extends DCLogic {
     const hits = !active ? [] : all.filter(passes).map((d) => ({ d: d, direct: !searching || idHas(d.id) || has(d.r) || has(d.s) || (d.type === 'in' && has(d.sh)), notes: d.notes.filter((x) => has(x.text)) }))
       .filter((h) => h.direct || h.notes.length)
       .sort((a, b) => (b.direct ? 1 : 0) - (a.direct ? 1 : 0) || when(b.d).localeCompare(when(a.d)));
-    const TYPES = [['in', 'Inbound items'], ['inc', 'Inbound containers'], ['out', 'Outbound items'], ['outc', 'Outbound containers']];
     const count = (t) => hits.filter((h) => h.d.type === t).length;
     const cur = st.type || 'in';
     const firstWith = (TYPES.find((t) => count(t[0])) || [])[0];
@@ -838,7 +866,7 @@ class Component extends DCLogic {
       statusShadow: st.statusOpen ? '0 0 0 1px var(--color-border-brand), var(--shadow-xs)' : 'var(--shadow-xs)',
       noDraftStatus: draft.length === 0,
       draftStatusTags: draft.map((l) => ({ label: l, removeLabel: 'Remove ' + l, remove: (e) => { if (e && e.stopPropagation) e.stopPropagation(); set({ draftStatuses: (this.state.draftStatuses || []).filter((x) => x !== l) }); } })),
-      statusOptions: Array.from(new Set(all.map(statusOf))).sort().map((l) => ({ label: l, on: draft.includes(l), flip: () => { const c = this.state.draftStatuses || []; set({ draftStatuses: c.includes(l) ? c.filter((x) => x !== l) : c.concat([l]) }); } })),
+      statusSections: TYPES.map((t) => ({ label: t[1], options: exList(t[0]).map((o) => ({ label: o, on: draft.includes(o), flip: () => { const c = this.state.draftStatuses || []; set({ draftStatuses: c.includes(o) ? c.filter((x) => x !== o) : c.concat([o]) }); } })) })),
       routeItems: uniq('route'), senderItems: uniq('s'), recipientItems: uniq('r'), waypointItems: uniq('point'),
       dfxRoute: dfx.route || null, dfxSender: dfx.sender || null, dfxRecipient: dfx.recipient || null, dfxWaypoint: dfx.waypoint || null, dfxDate: dfx.date || null,
       setDfxRoute: setD('route'), setDfxSender: setD('sender'), setDfxRecipient: setD('recipient'), setDfxWaypoint: setD('waypoint'), setDfxDate: setD('date'),

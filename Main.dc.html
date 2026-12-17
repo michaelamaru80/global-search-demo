@@ -75,6 +75,8 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
 .gs-note{grid-column:2 / 8;justify-self:start;display:flex;align-items:center;gap:8px;max-width:calc(100% - 58px);min-height:32px;margin:2px 0 0 50px;padding:4px 8px;box-sizing:border-box;border:0;border-radius:6px;background:none;font-family:inherit;text-align:left;color:var(--color-text-secondary);cursor:pointer}
 .gs-note:hover{background:var(--color-bg-primary_hover)}
 .gs-note:hover .gs-more{text-decoration:underline;text-underline-offset:2px}
+/* Short windows: the calendar moves up so its Cancel and Apply stay on screen (prototype patch; the page can't scroll while it's open). */
+@media (max-height:808px){[class*="trigger-anchor-point"]:has([role=grid]){position:fixed !important;top:auto !important;bottom:8px !important;max-height:none !important}}
 /* Status list: search stays on top; below it a gray band starts each type and stays at the top while its section scrolls (same as the Action Sheet's GroupBand). */
 .st-list{display:flex;flex-direction:column;overflow:hidden}
 .st-search{flex:0 0 auto;padding:8px;border-bottom:1px solid var(--color-border-secondary)}
@@ -102,7 +104,7 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
 .proto-trigger[aria-expanded]{display:inline-flex !important;align-items:center !important;height:24px !important;padding:0 10px !important;border:0 !important;border-radius:6px !important;background:#1E1E1E !important;color:#4AF626 !important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important;font-size:11px !important;line-height:16px !important;font-weight:500 !important;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.3) !important;cursor:pointer}
 </style>
 </helmet>
-<div class="text-sm" style="min-height: 100vh; box-sizing: border-box; background: var(--color-bg-primary); color: var(--color-text-primary); font-family: Inter, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column">
+<div class="text-sm" style="min-height: 100vh; min-width: 1218px; box-sizing: border-box; background: var(--color-bg-primary); color: var(--color-text-primary); font-family: Inter, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column">
 
   <div style="position: sticky; top: 0; z-index: 30; height: 52px" onMouseLeave="{{headerLeave}}">
   <!-- Platform bar -->
@@ -232,16 +234,18 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
                   </sc-if>
                 </div>
 
-                <!-- Searchable fields: Untitled UI ComboBox (type to filter) -->
-                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Route" selected-key="{{dfxRoute}}" on-selection-change="{{setDfxRoute}}" aria-label="Route" size="md" placeholder="Search" shortcut="{{no}}" items="{{routeItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
-                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Received from" selected-key="{{dfxSender}}" on-selection-change="{{setDfxSender}}" aria-label="Received from" size="md" placeholder="Search" shortcut="{{no}}" items="{{senderItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
-                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Sent to" selected-key="{{dfxRecipient}}" on-selection-change="{{setDfxRecipient}}" aria-label="Sent to" size="md" placeholder="Search" shortcut="{{no}}" items="{{recipientItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
-                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Last known waypoint" selected-key="{{dfxWaypoint}}" on-selection-change="{{setDfxWaypoint}}" aria-label="Last known waypoint" size="md" placeholder="Search" shortcut="{{no}}" items="{{waypointItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
-                <!-- Arrival date: Untitled UI Date range picker (presets, two months, Apply/Cancel) -->
+                <!-- Arrival date for inbound, requested date for outbound: Untitled UI Date range picker (presets, two months, Apply/Cancel) -->
                 <div class="drp-wrap" style="display: flex; flex-direction: column; gap: 6px">
-                  <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Arrival date</span>
-                  <x-import component-from-global-scope="UntitledUI.DateRangePicker" size="md" aria-label="Arrival date" value="{{dfxDate}}" on-change="{{setDfxDate}}"></x-import>
+                  <span class="text-sm font-medium" style="color: var(--color-text-secondary)">Arrivals and requests</span>
+                  <x-import component-from-global-scope="UntitledUI.DateRangePicker" size="md" aria-label="Arrivals and requests" value="{{dfxDate}}" on-change="{{setDfxDate}}"></x-import>
                 </div>
+                <!-- Searchable fields: Untitled UI ComboBox (type to filter) -->
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Sender" selected-key="{{dfxSender}}" on-selection-change="{{setDfxSender}}" aria-label="Sender" size="md" placeholder="Sender name" shortcut="{{no}}" items="{{senderItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Recipient" selected-key="{{dfxRecipient}}" on-selection-change="{{setDfxRecipient}}" aria-label="Recipient" size="md" placeholder="Recipient name" shortcut="{{no}}" items="{{recipientItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="Carrier" selected-key="{{dfxCarrier}}" on-selection-change="{{setDfxCarrier}}" aria-label="Carrier" size="md" placeholder="Search carriers" shortcut="{{no}}" items="{{carrierItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="{{shipLabel}}" selected-key="{{dfxShip}}" on-selection-change="{{setDfxShip}}" aria-label="Ship type, outbound only" size="md" placeholder="Search ship types" shortcut="{{no}}" items="{{shipItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="{{routeLabel}}" selected-key="{{dfxRoute}}" on-selection-change="{{setDfxRoute}}" aria-label="Route, inbound only" size="md" placeholder="Search routes" shortcut="{{no}}" items="{{routeItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
+                <div class="cb-chev" style="position: relative"><x-import component-from-global-scope="UntitledUI.ComboBox" label="{{wayLabel}}" selected-key="{{dfxWaypoint}}" on-selection-change="{{setDfxWaypoint}}" aria-label="Last known waypoint, inbound only" size="md" placeholder="Service point, dock or route" shortcut="{{no}}" items="{{waypointItems}}" children="{{routeItemRender}}"></x-import><button type="button" tabindex="-1" aria-hidden="true" onClick="{{openCombo}}" style="position: absolute; right: 4px; bottom: 4px; z-index: 11; display: flex; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); cursor: pointer; align-items: center; justify-content: center"><x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-5"></x-import></button></div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 4px">
                   <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="sm" on-press="{{clearFilters}}">Clear filters</x-import>
@@ -286,7 +290,7 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
               <div role="columnheader" style="display: flex; justify-content: center"><x-import component-from-global-scope="UntitledUI.Checkbox" size="sm" aria-label="Select all" is-selected="{{allSelected}}" is-indeterminate="{{someSelected}}" on-change="{{toggleAll}}"></x-import></div>
               <div role="columnheader" style="padding: 0 12px">{{colItem}}</div>
               <div role="columnheader" style="padding: 0 12px; display: flex; flex-direction: column"><span>Recipient</span><span>Sender</span></div>
-              <div role="columnheader" style="padding: 0 12px">Arrival date</div>
+              <div role="columnheader" style="padding: 0 12px">{{colDate}}</div>
               <div role="columnheader" style="padding: 0 12px; display: flex; flex-direction: column"><span>Service point</span><span>Route</span></div>
               <div role="columnheader" style="padding: 0 12px">SLA</div>
               <div role="columnheader" style="padding: 0 12px">Info</div>
@@ -678,6 +682,11 @@ class Component extends DCLogic {
     window.removeEventListener('scroll', this._onComboScroll, true);
     window.removeEventListener('scroll', this._onWinScroll);
   }
+  // "Route · Inbound only": the side in gray. Kept between renders so the fields don't rebuild.
+  sideLabel(name, side) {
+    const c = this._side || (this._side = {}), h = window.React.createElement;
+    return c[name] || (c[name] = h('span', null, name, h('span', { style: { color: 'var(--color-text-tertiary)' } }, ' · ' + side)));
+  }
   renderVals() {
     const st = this.state, U = window.UntitledUI || {}, ic = U.Icons || {};
     // Notes saved in this session are added to their item, so they're searchable right away.
@@ -733,13 +742,18 @@ class Component extends DCLogic {
       outc: ['Ready to Ship', 'Shipped', 'Delivered']
     };
     const stQ = st.stQ || '', stHits = (t) => STATUSES[t].filter((n) => n.toLowerCase().includes(stQ.trim().toLowerCase()));
+    // Ship type only exists on outbound items. Real options, in the live order; the sample items use three of them.
+    const SHIP = ['Standard outbound', 'Off-campus interoffice', 'On-campus interoffice', 'Shipping label', 'Stamped mail', 'Accountable mail'];
+    all.filter((d) => d.type === 'out').forEach((d, i) => { d.ship = SHIP[i % SHIP.length]; });
     const stKey = (t, name) => TYPES.find((x) => x[0] === t)[1] + ': ' + name;
     const pf = st.pf || [], pfx = st.pfx || {}, dfx = st.dfx || {}, draft = st.draftStatuses || [];
-    const FX = [['route', 'Route', 'route'], ['sender', 'Received from', 's'], ['recipient', 'Sent to', 'r'], ['waypoint', 'Waypoint', 'point']];
+    const FX = [['carrier', 'Carrier', 'carrier'], ['sender', 'Sender', 's'], ['recipient', 'Recipient', 'r'], ['route', 'Route', 'route'], ['ship', 'Ship type', 'ship'], ['waypoint', 'Waypoint', 'point']];
     const dnum = (v) => v.year * 10000 + v.month * 100 + v.day;
+    // Route and waypoint only exist on inbound (Ship type, set on outbound items only, works the same way the other way round).
+    const inOnly = { route: true, waypoint: true }, isIn = (d) => d.type === 'in' || d.type === 'inc';
     const inDate = (d, v) => { const p = d.date.split('-').map(Number), x = p[2] * 10000 + p[0] * 100 + p[1]; return x >= dnum(v.start) && x <= dnum(v.end); };
     const dateOn = !!(pfx.date && pfx.date.start && pfx.date.end);
-    const passes = (d) => (!pf.length || pf.includes(stKey(d.type, d.phase)) || pf.includes(stKey(d.type, d.st))) && FX.every((f) => !pfx[f[0]] || d[f[2]] === pfx[f[0]]) && (!dateOn || inDate(d, pfx.date));
+    const passes = (d) => (!pf.length || pf.includes(stKey(d.type, d.phase)) || pf.includes(stKey(d.type, d.st))) && FX.every((f) => !pfx[f[0]] || (d[f[2]] === pfx[f[0]] && (!inOnly[f[0]] || isIn(d)))) && (!dateOn || inDate(d, pfx.date));
     const when = (d) => { const p = d.date.split('-'); return p[2] + p[0] + p[1]; };
     // Name, number and special handling matches first, then items that match only in a note; newest arrival first in each group.
     // Filters also work on their own, before anything is typed.
@@ -812,10 +826,10 @@ class Component extends DCLogic {
         setTab: (k) => { const x = Array.from(k || [])[0]; if (x) set({ iv: { id: d.id, view: x } }); },
         entries: ev.map((e, i) => { const o = { cls: e.cur ? 'on' : '', title: e.title, meta: e.meta, notLast: i < ev.length - 1, pb: i < ev.length - 1 ? '24px' : '0' }; o['i_' + e.ik] = true; return o; }),
         groups: d.cont ? [
-          grp('Container details', [row('Container ID', d.id), row('Arrived', day + ' · ' + d.time)]), grp('Sender details', [row('Sender name', d.s)]),
+          grp('Container details', [row('Container ID', d.id), row(d.type === 'in' || d.type === 'inc' ? 'Arrived' : 'Requested', day + ' · ' + d.time)]), grp('Sender details', [row('Sender name', d.s)]),
           grp('Recipient details', [row('Recipient', d.r)]), grp('Delivery details', [row('Service point', d.point), row('Route', d.route), row('SLA', d.sla)])
         ] : [
-          grp('Item details', [row('Carrier', d.carrier), row('Special handling', d.sh || 'No exceptions'), row('Arrived', day + ' · ' + d.time)]),
+          grp('Item details', [row('Carrier', d.carrier), row('Special handling', d.sh || 'No exceptions'), row(d.type === 'in' || d.type === 'inc' ? 'Arrived' : 'Requested', day + ' · ' + d.time)]),
           grp('Sender details', [row('Sender name', d.s), row('Sender address', 'Not available')]),
           grp('Recipient details', [row('Recipient', d.r), row('Recipient phone', d.r === 'Unknown recipient' ? 'Not available' : '+1 617 555 0' + String(100 + h % 99))]),
           grp('Delivery details', [row('Service point', d.point), row('Route', d.route), row('SLA', d.sla)])
@@ -837,7 +851,7 @@ class Component extends DCLogic {
       };
     })();
     // ---- Filter chips ----
-    const uniq = (k) => Array.from(new Set(all.map((d) => d[k]))).sort().map((x) => ({ id: x, label: x }));
+    const uniq = (k, only) => Array.from(new Set(all.filter((d) => !only || isIn(d)).map((d) => d[k]).filter(Boolean))).sort().map((x) => ({ id: x, label: x }));
     const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const fd = (v) => M[v.month - 1] + ' ' + v.day;
     const dropFx = (k) => () => set({ pfx: Object.assign({}, this.state.pfx, { [k]: null }), page: 1 });
@@ -856,7 +870,7 @@ class Component extends DCLogic {
     return {
       q: q, hasQ: !!q, setQ: (v) => set({ q: String(v == null ? '' : v), page: 1, picked: false, sel: {} }), clearQ: clearQ,
       active: active, idle: !active, hasRows: rows.length > 0, noRows: none, rows: rows,
-      tableLabel: typeName, colItem: type === 'in' || type === 'out' ? 'Item' : 'Container',
+      tableLabel: typeName, colDate: type === 'in' || type === 'inc' ? 'Arrival date' : 'Requested date', colItem: type === 'in' || type === 'out' ? 'Item' : 'Container',
       types: TYPES.map((t) => ({ label: t[1], count: String(count(t[0])), on: t[0] === type, badge: t[0] !== type && count(t[0]) ? 'brand' : 'gray', cls: 'gs-pill text-xs font-medium' + (t[0] === type ? ' on' : '') + (count(t[0]) ? '' : ' none'), pick: () => set({ type: t[0], picked: true, page: 1, sel: {} }) })),
       emptyTitle: elsewhere ? 'No ' + typeName.toLowerCase() + ' match ' + (searching ? '“' + q.trim() + '”' : 'your filters') : searching ? 'No results for “' + q.trim() + '”' : 'No results for these filters',
       emptyBody: elsewhere ? 'There are matches in ' + elsewhere[1].toLowerCase() + '.' : filt ? (searching ? 'Your filters may be hiding matches.' : 'Try removing one of them.') : 'Search looks at tracking number, container ID, recipient, sender, special handling and notes.',
@@ -884,7 +898,10 @@ class Component extends DCLogic {
       statusSections: TYPES.filter((t) => stHits(t[0]).length).map((t) => ({ label: t[1],
         picked: ((n) => (n ? ' · ' + n + ' selected' : ''))(draft.filter((x) => x.startsWith(t[1] + ': ')).length),
         options: stHits(t[0]).map((n) => [n, stKey(t[0], n)]).map(([n, o]) => ({ label: n, on: draft.includes(o), flip: () => { const c = this.state.draftStatuses || []; set({ draftStatuses: c.includes(o) ? c.filter((x) => x !== o) : c.concat([o]) }); } })) })),
-      routeItems: uniq('route'), senderItems: uniq('s'), recipientItems: uniq('r'), waypointItems: uniq('point'),
+      shipLabel: this.sideLabel('Ship type', 'Outbound only'), routeLabel: this.sideLabel('Route', 'Inbound only'), wayLabel: this.sideLabel('Last known waypoint', 'Inbound only'),
+      shipItems: SHIP.map((x) => ({ id: x, label: x })), dfxShip: dfx.ship || null, setDfxShip: setD('ship'),
+      carrierItems: uniq('carrier'), dfxCarrier: dfx.carrier || null, setDfxCarrier: setD('carrier'),
+      routeItems: uniq('route', true), senderItems: uniq('s'), recipientItems: uniq('r'), waypointItems: uniq('point', true),
       dfxRoute: dfx.route || null, dfxSender: dfx.sender || null, dfxRecipient: dfx.recipient || null, dfxWaypoint: dfx.waypoint || null, dfxDate: dfx.date || null,
       setDfxRoute: setD('route'), setDfxSender: setD('sender'), setDfxRecipient: setD('recipient'), setDfxWaypoint: setD('waypoint'), setDfxDate: setD('date'),
       openCombo: (e) => { const i = e.currentTarget.parentElement.querySelector('input'); if (i) { i.blur(); setTimeout(() => i.focus(), 0); } },

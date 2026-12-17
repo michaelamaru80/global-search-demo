@@ -77,6 +77,8 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
 .gs-note:hover .gs-more{text-decoration:underline;text-underline-offset:2px}
 /* Short windows: the calendar moves up so its Cancel and Apply stay on screen (prototype patch; the page can't scroll while it's open). */
 @media (max-height:808px){[class*="trigger-anchor-point"]:has([role=grid]){position:fixed !important;top:auto !important;bottom:8px !important;max-height:none !important}}
+/* Untitled UI regular weight (the bundle has no class for it). */
+.font-regular{font-weight:var(--font-weight-regular,400)}
 /* Status list: search stays on top; below it a gray band starts each type and stays at the top while its section scrolls (same as the Action Sheet's GroupBand). */
 .st-list{display:flex;flex-direction:column;overflow:hidden}
 .st-search{flex:0 0 auto;padding:8px;border-bottom:1px solid var(--color-border-secondary)}
@@ -685,7 +687,7 @@ class Component extends DCLogic {
   // "Route · Inbound only": the side in gray. Kept between renders so the fields don't rebuild.
   sideLabel(name, side) {
     const c = this._side || (this._side = {}), h = window.React.createElement;
-    return c[name] || (c[name] = h('span', null, name, h('span', { style: { color: 'var(--color-text-tertiary)' } }, ' · ' + side)));
+    return c[name] || (c[name] = h('span', null, name, h('span', { className: 'font-regular', style: { color: 'var(--color-text-tertiary)' } }, ' · ' + side)));
   }
   renderVals() {
     const st = this.state, U = window.UntitledUI || {}, ic = U.Icons || {};
